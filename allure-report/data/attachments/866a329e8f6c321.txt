@@ -1,0 +1,11 @@
+=== DELETE /store/order/685339 (setup) ===
+Status: 200
+Time: 43ms
+Content-Type: application/json
+
+Body:
+{
+    "code": 200,
+    "type": "unknown",
+    "message": "685339"
+}
