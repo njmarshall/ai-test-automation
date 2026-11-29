@@ -1,0 +1,17 @@
+=== PUT /pet ===
+Status: 200
+Time: 324ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 135309,
+    "name": "UpdatedBuddy",
+    "photoUrls": [
+        "https://example.com/updated.jpg"
+    ],
+    "tags": [
+        
+    ],
+    "status": "pending"
+}
