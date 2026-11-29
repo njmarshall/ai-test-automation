@@ -101,7 +101,11 @@ jobs:
 
       # ── Publish Allure report to GitHub Pages (main branch only) ─────────────
       - name: Deploy Allure report to GitHub Pages
-        if: github.ref == 'refs/heads/main' && always()
+        # Skip when the build failed before the report was generated
+        # (e.g. a Maven Central download failure), so nothing empty is published.
+        if: >-
+          github.ref == 'refs/heads/main' && always() &&
+          hashFiles('api/target/site/allure-maven-plugin/index.html') != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

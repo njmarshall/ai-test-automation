@@ -344,3 +344,14 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 | Allure (libraries) | `allure.version` 2.27.0 | 3.x | #9 | Do together with the allure-maven upgrade. |
 | allure-maven plugin | `io.qameta.allure:allure-maven` 2.12.0 | 3.x | #14, #6 | Do together with the Allure libraries upgrade. |
 | Surefire | `maven-surefire-plugin` 3.5.6 | 3.6+ | — | Blocked: migrate `testng.xml` / `testng-live.xml` to TestNG groups first. |
+
+## 2026.11.28
+
+### Fixed: CI resilience against Maven Central download failures
+
+* Failure (Nov 26, main, run 45942276068, "bump actions/upload-artifact from 4 to 7 (#2)"): `Build & Run API Tests` failed at "Build shared module". `setup-java` restored the Maven cache (exact key hit), but the cache did not hold `maven-install-plugin:pom:3.2.0`, so Maven had to download it. Maven Central answered `HTTP Status: 429` (rate limited), and `allure-maven`, `maven-clean-plugin` and `maven-jar-plugin` also failed with 429 in the report step. The tests never ran.
+* Second problem in the same run: "Deploy Allure report to GitHub Pages" still ran (`always()`) although `api/target/site/allure-maven-plugin/` did not exist, so a failed build could try to publish an empty report.
+* Fix 1: new `.mvn/maven.config` with `-Daether.connector.http.retryHandler.count=5`, so Maven Resolver retries a failed download up to 5 times instead of the default 3. Maven reads `.mvn/maven.config` on every run from the project root, so it applies to the `mvn` calls in `ci.yml` and to `./mvnw`. Checked locally: `help:evaluate -Dexpression=aether.connector.http.retryHandler.count` prints `5` for both `mvn` (3.9.14) and `./mvnw` (3.10.2), and `null` with the file removed.
+* Fix 2: the deploy step in `ci.yml` now runs only on main and only when the report exists: `github.ref == 'refs/heads/main' && always() && hashFiles('api/target/site/allure-maven-plugin/index.html') != ''`.
+* Limit: retries help with short 429 or network blips. A long Central outage will still fail the build, and in that case the deploy step is now skipped.
+* Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped.
