@@ -1,0 +1,611 @@
+=== GET /pet/findByStatus?status=pending ===
+Status: 200
+Time: 322ms
+Content-Type: application/json
+
+Body:
+[
+    {
+        "id": 1795976981,
+        "category": {
+            "id": 1795976981,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795976981,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372016900051161,
+        "category": {
+            "id": 17993983,
+            "name": "exercitation ut eu"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "non reprehenderit ea sed cupidatat",
+            "aliqua exercitation irure"
+        ],
+        "tags": [
+            {
+                "id": 12090502,
+                "name": "Duis ex"
+            },
+            {
+                "id": -71103809,
+                "name": "laborum nulla"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 36498945,
+        "category": {
+            "id": -586577,
+            "name": "non amet in aliqua"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "voluptate amet ullamco",
+            "est magna id aliqua"
+        ],
+        "tags": [
+            {
+                "id": 70365133,
+                "name": "tempor"
+            },
+            {
+                "id": 98871263,
+                "name": "veniam nisi ad dolor amet"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9727313,
+        "category": {
+            "id": 26989837,
+            "name": "incididunt est non"
+        },
+        "name": "doggy",
+        "photoUrls": [
+            "dolor veniam",
+            "eiusmod dolore in aliqua"
+        ],
+        "tags": [
+            {
+                "id": -90210856,
+                "name": "sit sint"
+            },
+            {
+                "id": -88981588,
+                "name": "non velit anim sint"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372036854775018,
+        "category": {
+            "id": -87280417,
+            "name": "Excepteur cupidatat laboris ipsum"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "nulla incididunt fugiat cupidatat",
+            "quis ipsum consectetur sunt"
+        ],
+        "tags": [
+            {
+                "id": -58852255,
+                "name": "eu sint deserunt dolore"
+            },
+            {
+                "id": -19810017,
+                "name": "ut officia"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 519,
+        "category": {
+            "id": 383,
+            "name": "EjNdKI2vB"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "TimuE",
+            "YWcS"
+        ],
+        "tags": [
+            {
+                "id": 156,
+                "name": "183y"
+            },
+            {
+                "id": 716,
+                "name": "WlmiW5kc1"
+            },
+            {
+                "id": 506,
+                "name": "qmUtHyg"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372036854775110,
+        "category": {
+            "id": -87280417,
+            "name": "Excepteur cupidatat laboris ipsum"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "nulla incididunt fugiat cupidatat",
+            "quis ipsum consectetur sunt"
+        ],
+        "tags": [
+            {
+                "id": -58852255,
+                "name": "eu sint deserunt dolore"
+            },
+            {
+                "id": -19810017,
+                "name": "ut officia"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 743,
+        "category": {
+            "id": 460,
+            "name": "A97pX"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "B5t4v",
+            "VgTY",
+            "0iSsqil0z",
+            "C6u",
+            "JuW",
+            "OL9ifVQVm"
+        ],
+        "tags": [
+            {
+                "id": 885,
+                "name": "lIQ1kS"
+            },
+            {
+                "id": 776,
+                "name": "IcHv"
+            },
+            {
+                "id": 886,
+                "name": "atnF"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372036854775249,
+        "name": "doggie",
+        "photoUrls": [
+            "https://example.com/photos/doggie.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372036854775284,
+        "name": "doggie",
+        "photoUrls": [
+            "https://example.com/photos/doggie.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 966,
+        "category": {
+            "id": 941,
+            "name": "8qa58F9"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "WPo",
+            "o6W",
+            "SwSz2EvDX",
+            "dhi2",
+            "2Et9",
+            "PtD"
+        ],
+        "tags": [
+            {
+                "id": 295,
+                "name": "duxqMS8jg"
+            },
+            {
+                "id": 693,
+                "name": "z82"
+            },
+            {
+                "id": 442,
+                "name": "dlh7bDoGC"
+            },
+            {
+                "id": 831,
+                "name": "F3M4"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 852,
+        "category": {
+            "id": 619,
+            "name": "DAYq"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "oCgUz",
+            "Kn39xC",
+            "zpac",
+            "0tpgcj",
+            "nsq4X",
+            "H7wFHum"
+        ],
+        "tags": [
+            {
+                "id": 978,
+                "name": "f2rNQwoS"
+            },
+            {
+                "id": 309,
+                "name": "ymRRqhr"
+            },
+            {
+                "id": 535,
+                "name": "USoLtahf"
+            },
+            {
+                "id": 939,
+                "name": "P36t2k4fJ"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981206,
+        "category": {
+            "id": 1795981206,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981206,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981212,
+        "category": {
+            "id": 1795981212,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981212,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981264,
+        "category": {
+            "id": 1795981264,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981264,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981269,
+        "category": {
+            "id": 1795981269,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981269,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981271,
+        "category": {
+            "id": 1795981271,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981271,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981294,
+        "category": {
+            "id": 1795981294,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981294,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981315,
+        "category": {
+            "id": 1795981315,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981315,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981344,
+        "category": {
+            "id": 1795981344,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981344,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981395,
+        "category": {
+            "id": 1795981395,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981395,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981418,
+        "category": {
+            "id": 1795981418,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981418,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 882,
+        "category": {
+            "id": 979,
+            "name": "ufUaT"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "1i5rLHq",
+            "Fjo",
+            "zNXKv6HU",
+            "aIF8gmxvT",
+            "4DmtSa5",
+            "yCKV"
+        ],
+        "tags": [
+            {
+                "id": 928,
+                "name": "q4klo"
+            },
+            {
+                "id": 165,
+                "name": "yC3xei"
+            },
+            {
+                "id": 828,
+                "name": "mNWgFXTzA"
+            },
+            {
+                "id": 534,
+                "name": "fu2gn"
+            },
+            {
+                "id": 383,
+                "name": "usBiY"
+            },
+            {
+                "id": 586,
+                "name": "IhJ7Nf7w4"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 723,
+        "category": {
+            "id": 954,
+            "name": "Nle0N"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "sscNVEz",
+            "QeB0VaO",
+            "Wmb",
+            "nFB",
+            "mlvhq"
+        ],
+        "tags": [
+            {
+                "id": 181,
+                "name": "kYoVkW"
+            },
+            {
+                "id": 327,
+                "name": "DWKQxxp2y"
+            },
+            {
+                "id": 215,
+                "name": "lGWYc"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981468,
+        "category": {
+            "id": 1795981468,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981468,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 749228,
+        "category": {
+            "id": 535971,
+            "name": "Fish"
+        },
+        "name": "Lola",
+        "photoUrls": [
+            "https://example.com/photos/3a6fd7cd-dd09-4966-a601-4157bad82ff0"
+        ],
+        "tags": [
+            {
+                "id": 329849,
+                "name": "dolorum"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1795981840,
+        "category": {
+            "id": 1795981840,
+            "name": "dog"
+        },
+        "name": "hello kity with form updated",
+        "photoUrls": [
+            "http://foo.bar.com/1",
+            "http://foo.bar.com/2"
+        ],
+        "tags": [
+            {
+                "id": 1795981840,
+                "name": "swagger-codegen-python-pet-tag"
+            }
+        ],
+        "status": "pending"
+    }
+]

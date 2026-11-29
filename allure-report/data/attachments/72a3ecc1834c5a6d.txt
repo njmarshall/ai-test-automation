@@ -1,0 +1,24 @@
+=== POST /pet (setup) ===
+Status: 200
+Time: 298ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 207366,
+    "category": {
+        "id": 165428,
+        "name": "Cat"
+    },
+    "name": "Buddy",
+    "photoUrls": [
+        "https://example.com/photos/fa01b451-a41e-43f8-a627-93150ee8b28f"
+    ],
+    "tags": [
+        {
+            "id": 809399,
+            "name": "mollitia"
+        }
+    ],
+    "status": "available"
+}
