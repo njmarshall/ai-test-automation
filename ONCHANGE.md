@@ -339,12 +339,13 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 | Upgrade | From | To | Replaces | Notes |
 |---|---|---|---|---|
 | OkHttp | `com.squareup.okhttp3:okhttp` 4.12.0 | 5.x | #15 | Check Kotlin stdlib and API changes. |
-| JUnit | `org.junit.jupiter:junit-jupiter` 5.10.2 | 6.x | #13 | Check Surefire 3.5.6 compatibility (see Surefire hold above). |
 | Allure (libraries) | `allure.version` 2.27.0 | 3.x | #9 | Do together with the allure-maven upgrade. |
 | allure-maven plugin | `io.qameta.allure:allure-maven` 2.12.0 | 3.x | #14, #6 | Do together with the Allure libraries upgrade. |
 | Surefire | `maven-surefire-plugin` 3.5.6 | 3.6+ | — | Blocked: migrate `testng.xml` / `testng-live.xml` to TestNG groups first. |
 
 Done: WireMock 2.35.2 to 3.13.2 (2026.11.28, branch `deps/wiremock-3`). Removed from this table; see "Upgraded: WireMock 2.35.2 to 3.13.2" below.
+
+Done: JUnit 5.10.2 to 6.1.3 (2026.11.29, branch `deps/junit-6`). Removed from this table; see "Upgraded: JUnit 5.10.2 to 6.1.3" below.
 
 ## 2026.11.28
 
@@ -366,3 +367,15 @@ Done: WireMock 2.35.2 to 3.13.2 (2026.11.28, branch `deps/wiremock-3`). Removed 
 * Result: on JDK 17, `./mvnw clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped.
 * Live suite (`-Dtestng.suite=src/test/resources/testng-live.xml`): 15 run, 0 failures, 0 skipped.
 * Flake seen (not WireMock): the first local verify had 1 failure, `PetStoreSeleniumTests.getPetById_nonExistentId_shows404`. It timed out after 10s waiting for `.swagger-ui .scheme-container` on the live Swagger UI page. It passed in two isolated reruns (8/8) and in the next full verify.
+
+## 2026.11.29
+
+### Upgraded: JUnit 5.10.2 to 6.1.3
+
+* Change: in the root `pom.xml`, the property `junit5.version` is renamed to `junit.version` and set to 6.1.3, on branch `deps/junit-6`. 6.1.3 is the latest 6.x release on Maven Central (6.2.0-M1 is a milestone). This is the planned upgrade that replaces Dependabot #13.
+* Change: the managed `org.junit.jupiter:junit-jupiter` entry is replaced by an import of `org.junit:junit-bom` 6.1.3. The BOM puts every JUnit artifact on one version, including the `junit-jupiter-api` that `mockito-junit-jupiter` 5.24.0 brings in. `shared/pom.xml` and `api/pom.xml` still declare `junit-jupiter` with no version, so they did not change.
+* Resolved: `dependency:tree` shows `junit-jupiter`, `junit-jupiter-api`, `junit-jupiter-params`, `junit-jupiter-engine`, `junit-platform-commons` and `junit-platform-engine` all at 6.1.3, with `opentest4j` 1.3.0. `mockito-core` and `mockito-junit-jupiter` stay at 5.24.0 and work with JUnit 6 (all `@ExtendWith(MockitoExtension.class)` tests pass).
+* Surefire 3.5.6: runs JUnit 6 tests with no config change. It downloads `junit-platform-launcher` 6.1.3 itself, matching the engine version.
+* Code changes: none. No test used an API that JUnit 6 removed.
+* Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped (Surefire module total). API 88 run, 0 failures, 0 skipped.
+* Report note: the `@Nested` quirk is unchanged. The `AsyncApiClient` console line says "Tests run: 0" and `TEST-...AsyncApiClientTest.xml` says `tests="27"` but holds 28 `<testcase>` elements. The module total is still 70.

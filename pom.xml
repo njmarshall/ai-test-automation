@@ -27,7 +27,7 @@
         <!-- Core versions -->
         <restassured.version>6.3.0</restassured.version>
         <testng.version>7.12.0</testng.version>
-        <junit5.version>5.10.2</junit5.version>
+        <junit.version>6.1.3</junit.version>
         <mockito.version>5.24.0</mockito.version>
         <allure.version>2.27.0</allure.version>
         <jackson.version>2.23.0</jackson.version>
@@ -61,11 +61,14 @@
                 <version>${testng.version}</version>
             </dependency>
 
-            <!-- JUnit 5 -->
+            <!-- JUnit (BOM keeps every JUnit artifact on one version, including
+                 junit-jupiter-api pulled in by mockito-junit-jupiter) -->
             <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter</artifactId>
-                <version>${junit5.version}</version>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Mockito -->
