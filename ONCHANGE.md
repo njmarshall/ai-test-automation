@@ -338,7 +338,6 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 
 | Upgrade | From | To | Replaces | Notes |
 |---|---|---|---|---|
-| OkHttp | `com.squareup.okhttp3:okhttp` 4.12.0 | 5.x | #15 | Check Kotlin stdlib and API changes. |
 | Allure (libraries) | `allure.version` 2.27.0 | 3.x | #9 | Do together with the allure-maven upgrade. |
 | allure-maven plugin | `io.qameta.allure:allure-maven` 2.12.0 | 3.x | #14, #6 | Do together with the Allure libraries upgrade. |
 | Surefire | `maven-surefire-plugin` 3.5.6 | 3.6+ | — | Blocked: migrate `testng.xml` / `testng-live.xml` to TestNG groups first. |
@@ -346,6 +345,8 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 Done: WireMock 2.35.2 to 3.13.2 (2026.11.28, branch `deps/wiremock-3`). Removed from this table; see "Upgraded: WireMock 2.35.2 to 3.13.2" below.
 
 Done: JUnit 5.10.2 to 6.1.3 (2026.11.29, branch `deps/junit-6`). Removed from this table; see "Upgraded: JUnit 5.10.2 to 6.1.3" below.
+
+Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from this table; see "Upgraded: OkHttp 4.12.0 to 5.5.1" below.
 
 ## 2026.11.28
 
@@ -379,3 +380,12 @@ Done: JUnit 5.10.2 to 6.1.3 (2026.11.29, branch `deps/junit-6`). Removed from th
 * Code changes: none. No test used an API that JUnit 6 removed.
 * Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped (Surefire module total). API 88 run, 0 failures, 0 skipped.
 * Report note: the `@Nested` quirk is unchanged. The `AsyncApiClient` console line says "Tests run: 0" and `TEST-...AsyncApiClientTest.xml` says `tests="27"` but holds 28 `<testcase>` elements. The module total is still 70.
+
+### Upgraded: OkHttp 4.12.0 to 5.5.1
+
+* Change: in the root `pom.xml`, `okhttp.version` goes from 4.12.0 to 5.5.1, and the artifact changes from `com.squareup.okhttp3:okhttp` to `com.squareup.okhttp3:okhttp-jvm` in the root `pom.xml` and `shared/pom.xml`, on branch `deps/okhttp-5`. 5.5.1 is the latest 5.x on Maven Central. This is the planned upgrade that replaces Dependabot #15.
+* Why `okhttp-jvm`: OkHttp 5 is Kotlin Multiplatform. The plain `okhttp` 5.5.1 jar has no classes. Gradle reads the `.module` metadata and switches to `okhttp-jvm` by itself, but Maven ignores that metadata. Checked: with `okhttp` 5.5.1, `shared` fails to compile with "package okhttp3 does not exist". `okhttp-jvm` 5.5.1 holds the 385 classes, including `okhttp3.OkHttpClient`.
+* Code changes: none. After the artifact change, `AnthropicLlmClient` (the only OkHttp user) compiled with no errors and no OkHttp deprecation warnings. The calls it makes (`OkHttpClient.Builder` timeouts, `Request.Builder`, `MediaType.get(String)`, `RequestBody.create(String, MediaType)`, `response.body().string()`) still work the same way from Java in 5.x.
+* Resolved: `dependency:tree -Dverbose` shows `okhttp-jvm` 5.5.1, `okio-jvm` 3.18.1 and `kotlin-stdlib` 2.1.21 (was `okio` 3.6.0 and `kotlin-stdlib-jdk8` 1.8.21). Only OkHttp and Okio use `kotlin-stdlib`, and both ask for 2.1.21, so there is no version conflict. No other module brings in Kotlin, OkHttp or Okio.
+* Request check, no real API call: a scratch program called `AnthropicLlmClient.complete(...)` with `LLM_API_URL` pointing to a local stub server on 127.0.0.1 and a dummy `LLM_API_KEY`. The request the stub recorded (method, path, `x-api-key`, `anthropic-version`, `content-type`, `content-length`, JSON body with `model`, `max_tokens`, `system`, `messages`) is identical under 4.12.0 and 5.5.1, and the client parsed the stub's reply into the same `LlmResponse` (text, `stop_reason`, token counts). The scratch files are not committed.
+* Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped. The `TestGenerator` unit tests use `FakeLlmClient`, so they do not touch OkHttp.
