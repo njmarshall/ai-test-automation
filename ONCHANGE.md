@@ -338,12 +338,13 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 
 | Upgrade | From | To | Replaces | Notes |
 |---|---|---|---|---|
-| WireMock | `com.github.tomakehurst:wiremock-jre8-standalone` 2.35.2 | 3.x | #16 | 3.x moves to `org.wiremock` coordinates; check stub/server API changes. |
 | OkHttp | `com.squareup.okhttp3:okhttp` 4.12.0 | 5.x | #15 | Check Kotlin stdlib and API changes. |
 | JUnit | `org.junit.jupiter:junit-jupiter` 5.10.2 | 6.x | #13 | Check Surefire 3.5.6 compatibility (see Surefire hold above). |
 | Allure (libraries) | `allure.version` 2.27.0 | 3.x | #9 | Do together with the allure-maven upgrade. |
 | allure-maven plugin | `io.qameta.allure:allure-maven` 2.12.0 | 3.x | #14, #6 | Do together with the Allure libraries upgrade. |
 | Surefire | `maven-surefire-plugin` 3.5.6 | 3.6+ | — | Blocked: migrate `testng.xml` / `testng-live.xml` to TestNG groups first. |
+
+Done: WireMock 2.35.2 to 3.13.2 (2026.11.28, branch `deps/wiremock-3`). Removed from this table; see "Upgraded: WireMock 2.35.2 to 3.13.2" below.
 
 ## 2026.11.28
 
@@ -355,3 +356,13 @@ First real run (`claude-sonnet-4-6`, live PetStore spec): 0 accepted, 1 rejected
 * Fix 2: the deploy step in `ci.yml` now runs only on main and only when the report exists: `github.ref == 'refs/heads/main' && always() && hashFiles('api/target/site/allure-maven-plugin/index.html') != ''`.
 * Limit: retries help with short 429 or network blips. A long Central outage will still fail the build, and in that case the deploy step is now skipped.
 * Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped.
+
+### Upgraded: WireMock 2.35.2 to 3.13.2
+
+* Change: in `api/pom.xml`, `com.github.tomakehurst:wiremock-jre8-standalone` 2.35.2 is replaced by `org.wiremock:wiremock-standalone` 3.13.2 (test scope), on branch `deps/wiremock-3`. 3.13.2 is the latest 3.x on Maven Central. Newer versions are 4.0.0 betas only. This is the planned upgrade that replaces Dependabot #16.
+* Resolved: `dependency:tree` shows `org.wiremock:wiremock-standalone:jar:3.13.2:test` and no `com.github.tomakehurst` artifact.
+* Code changes: none. WireMock 3 changed the Maven coordinates (group and artifact name), but the Java packages are still `com.github.tomakehurst.wiremock.*`, so every import still works. The APIs `WireMockHelper` uses (`WireMockServer`, `wireMockConfig().port(...).notifier(...)`, the `Notifier` interface, `stubFor`, scenarios, `withFixedDelay`) are unchanged, so it compiled with no errors. `WireMockHelper` behavior is unchanged, including the fixed port 8089. A dynamic port is a separate future task.
+* WireMock users: `insurance.api.QuoteTests` (12), `insurance.api.PolicyTests` (8), `insurance.api.ClaimsTests` (8), `healthcare.api.ClaimTests` (7), `healthcare.api.PriorAuthTests` (8), all through `WireMockHelper`. All 43 cases ran and passed, and the log shows "WireMock server started on port 8089" 5 times, once per class.
+* Result: on JDK 17, `./mvnw clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped.
+* Live suite (`-Dtestng.suite=src/test/resources/testng-live.xml`): 15 run, 0 failures, 0 skipped.
+* Flake seen (not WireMock): the first local verify had 1 failure, `PetStoreSeleniumTests.getPetById_nonExistentId_shows404`. It timed out after 10s waiting for `.swagger-ui .scheme-container` on the live Swagger UI page. It passed in two isolated reruns (8/8) and in the next full verify.
