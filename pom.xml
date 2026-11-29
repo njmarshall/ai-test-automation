@@ -35,7 +35,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.6.8</logback.version>
         <json-schema-validator.version>6.3.0</json-schema-validator.version>
-        <okhttp.version>4.12.0</okhttp.version>
+        <okhttp.version>5.5.1</okhttp.version>
         <lombok.version>1.18.48</lombok.version>
     </properties>
 
@@ -104,10 +104,12 @@
                 <version>${javafaker.version}</version>
             </dependency>
 
-            <!-- OkHttp (for LLM API calls) -->
+            <!-- OkHttp (for LLM API calls). OkHttp 5 is Kotlin Multiplatform: the plain
+                 "okhttp" jar has no classes and only Gradle module metadata redirects it.
+                 Maven ignores that metadata, so it needs the "okhttp-jvm" artifact. -->
             <dependency>
                 <groupId>com.squareup.okhttp3</groupId>
-                <artifactId>okhttp</artifactId>
+                <artifactId>okhttp-jvm</artifactId>
                 <version>${okhttp.version}</version>
             </dependency>
 
