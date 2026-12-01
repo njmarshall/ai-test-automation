@@ -64,7 +64,7 @@ jobs:
         run: mvn install -pl shared -am -DskipTests --no-transfer-progress
 
       # ── Run API tests ────────────────────────────────────────────────────────
-      # Gate: testng.xml excludes group "live" (public HAPI FHIR), see live-fhir-tests.
+      # Gate: pom default excludedGroups=live skips group "live" (public HAPI FHIR), see live-fhir-tests.
       - name: Run PetStore API tests
         env:
           CI:                    "true"   # Selenium runs headless (runner image ships Chrome)
@@ -115,7 +115,8 @@ jobs:
   # ── Live public FHIR tests (non-blocking) ─────────────────────────────────
   # PatientTests and EncounterTests (TestNG group "live") call the public
   # hapi.fhir.org server, whose latency we do not control. They are excluded
-  # from the build-and-test gate (testng.xml) and run here from testng-live.xml.
+  # from the build-and-test gate (pom default excludedGroups=live) and run here
+  # with -Dgroups=live -DexcludedGroups= (empty clears the default exclusion).
   # continue-on-error: a slow public server never fails the build.
   live-fhir-tests:
     name: Live FHIR Tests (non-blocking)
@@ -146,7 +147,7 @@ jobs:
           ALLURE_ATTACH_ALWAYS:  "true"
         run: >
           mvn test -pl api -am --no-transfer-progress
-          -Dtestng.suite=src/test/resources/testng-live.xml
+          -Dgroups=live -DexcludedGroups=
 
       - name: Upload Surefire reports
         if: always()

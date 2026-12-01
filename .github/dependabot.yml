@@ -7,7 +7,9 @@ updates:
       day: "monday"
     open-pull-requests-limit: 5
     ignore:
-      # 3.6+ dropped TestNG suiteXmlFiles; migrate to groups before upgrading.
+      # 3.6+ runs TestNG on the JUnit Platform: -Dgroups=live is ignored (live job
+      # ran all 105 tests), parameterized test names change, and WireMock classes
+      # failed to bind port 8089. See ONCHANGE 2026.11.30 before upgrading.
       - dependency-name: "org.apache.maven.plugins:maven-surefire-plugin"
         versions: ["[3.6.0,)"]
       # Major upgrades are planned by hand, one per branch.
