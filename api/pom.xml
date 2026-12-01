@@ -20,7 +20,7 @@
              so new classes need no registration.
              Default (CI gate): all tests except groups "live" and "ui-live".
              Live public FHIR:  -Dgroups=live -DexcludedGroups=
-             SauceDemo E2E UI:  -Dgroups=ui-live -DexcludedGroups= [-Dbrowser=firefox]
+             UI E2E (SauceDemo + PetStore Swagger UI): -Dgroups=ui-live -DexcludedGroups= [-Dbrowser=firefox]
              (the empty -DexcludedGroups= clears the default exclusion) -->
         <groups></groups>
         <excludedGroups>live,ui-live</excludedGroups>

@@ -470,3 +470,31 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Fix: `SaucePlaywrightPage` overrides `navigate` to wait for `LoadState.LOAD`. Each page then waits for its own elements (for example `LoginPage.open` waits for the username field). `BasePage` is unchanged, so the Swagger PetStore pages keep `NETWORKIDLE`. No other SauceDemo code calls a network-idle wait.
 * Proof (JDK 17): `CI=true HEADLESS=true ./mvnw clean test -pl api -am -Dgroups=ui-live -DexcludedGroups= -DrerunFailingTestsCount=0` 3 runs in a row: 12 run, 12 pass each time (6 Selenium, 6 Playwright).
 * Result: `./mvnw clean verify` passes. Shared 70 run, 0 failures. API gate 88 run, 0 failures, 0 skipped.
+
+### Changed: Swagger UI tests moved from the gate to the non-blocking UI job (needs owner decision)
+
+* Change: on branch `test/swagger-ui-nonblocking`, `PetStoreUITests` (Playwright) and `PetStoreSeleniumTests` get class-level `@Test(groups = "ui-live")`, with a comment saying why. Both classes have only lifecycle methods and their 8 `@Test` methods as public methods, so the class-level annotation adds no new tests. The pom default `excludedGroups=live,ui-live` now keeps them out of the gate.
+* Why: they drive the public Swagger UI at petstore.swagger.io, a third-party page we do not control. They have timed out waiting for page elements in otherwise green runs (2026.11.28 and 2026.11.30 entries above).
+* CI: the job `saucedemo-e2e` "SauceDemo E2E (Selenium + Playwright)" is renamed to `ui-e2e` "UI E2E (non-blocking)". Its comment now lists all four `ui-live` classes. Artifacts are renamed `ui-e2e-screenshots` and `ui-e2e-results`. The command (`-Dgroups=ui-live -DexcludedGroups=`), `continue-on-error: true`, `CI`/`HEADLESS` and the screenshot glob are unchanged. The gate step keeps `CI: "true"`; only its comment changed. `main` has no branch protection, so no required check name changes.
+* Gate drops from 88 to 72. Compared class + method + result with the 2026.12.01 baseline from main (88 methods, all pass). These 16 methods left the gate, and nothing was added:
+  * `PetStoreSeleniumTests.findByStatus_available_showsResponse`
+  * `PetStoreSeleniumTests.getPetById_nonExistentId_shows404`
+  * `PetStoreSeleniumTests.getPetById_validId_showsResponse`
+  * `PetStoreSeleniumTests.petSection_click_expands`
+  * `PetStoreSeleniumTests.swaggerUI_allSections_visible`
+  * `PetStoreSeleniumTests.swaggerUI_loadsWithinSla`
+  * `PetStoreSeleniumTests.swaggerUI_loads_successfully`
+  * `PetStoreSeleniumTests.swaggerUI_pageTitle_correct`
+  * `PetStoreUITests.findByStatus_available_showsResponse`
+  * `PetStoreUITests.getPetById_nonExistentId_shows404`
+  * `PetStoreUITests.getPetById_validId_showsResponse`
+  * `PetStoreUITests.petSection_click_expands`
+  * `PetStoreUITests.swaggerUI_allSections_visible`
+  * `PetStoreUITests.swaggerUI_loadsWithinSla`
+  * `PetStoreUITests.swaggerUI_loads_successfully`
+  * `PetStoreUITests.swaggerUI_pageTitle_correct`
+* The other 72 gate methods have identical names and results to the baseline (72 PASS).
+* ui-live (`CI=true HEADLESS=true ./mvnw clean test -pl api -am -Dgroups=ui-live -DexcludedGroups=`): 28 run, 28 pass. That is all 16 methods above plus 6 `SauceDemoSeleniumTests` and 6 `SauceDemoPlaywrightTests`. TestSuite 59.8s.
+* README: headline, results table, suite table (gate 72; "UI E2E" 28 with all four classes), a "why UI tests are separate" note, run commands, and the CI list. The old "UI only" command (`-Dtest="com.aitesting.petstore.ui.*"` alone) would now select 0 tests because `ui-live` is excluded by default, so it now adds `-Dgroups=ui-live -DexcludedGroups=`.
+* Interaction with the WireMock parallel PR (`test/wiremock-per-class`): that PR turns on `parallel=classes`, and `PlaywrightFactory` is static. With both merged, `ui-live` would run two Playwright classes (`PetStoreUITests`, `SauceDemoPlaywrightTests`) at the same time on one shared Playwright and browser. Make `PlaywrightFactory` per-thread first, or run this job with `-Dparallel=none`.
+* Result: on JDK 17, `./mvnw clean verify` passes. Shared 70 run, 0 failures. API gate 72 run, 0 failures, 0 skipped. TestSuite 38.5s.

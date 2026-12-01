@@ -44,6 +44,10 @@ import org.testng.annotations.*;
  */
 @Epic("PetStore UI")
 @Feature("Swagger UI")
+// Group "ui-live": drives the public petstore.swagger.io Swagger UI, a
+// third-party page we do not control, so it is excluded from the gate and runs
+// in the non-blocking "UI E2E (non-blocking)" CI job with the SauceDemo suite.
+@Test(groups = "ui-live")
 public class PetStoreUITests {
 
     private Page           page;
