@@ -16,9 +16,13 @@
     <description>API test suites: PetStore, Insurance, Healthcare and other capstones</description>
 
     <properties>
-        <!-- Default suite is the CI gate (excludes group "live").
-             Live public FHIR suite: -Dtestng.suite=src/test/resources/testng-live.xml -->
-        <testng.suite>src/test/resources/testng.xml</testng.suite>
+        <!-- TestNG groups select the suite. Every test class Surefire finds runs,
+             so new classes need no registration.
+             Default (CI gate): all tests except group "live".
+             Live public FHIR:  -Dgroups=live -DexcludedGroups=
+             (the empty -DexcludedGroups= clears the default exclusion) -->
+        <groups></groups>
+        <excludedGroups>live</excludedGroups>
     </properties>
 
     <dependencies>
@@ -90,9 +94,18 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.6</version>
                 <configuration>
-                    <suiteXmlFiles>
-                        <suiteXmlFile>${testng.suite}</suiteXmlFile>
-                    </suiteXmlFiles>
+                    <groups>${groups}</groups>
+                    <excludedGroups>${excludedGroups}</excludedGroups>
+                    <!-- No <parallel>: classes run one at a time, which is what the old
+                         testng.xml did in practice (parallel="classes" only parallelises
+                         classes inside one <test>, and each class had its own <test>).
+                         Do not enable parallel classes until WireMockHelper is thread-safe:
+                         five classes share one static server on port 8089, and each calls
+                         reset() in @BeforeMethod and stop() in @AfterClass. -->
+                    <!-- Locally generated AI tests (gitignored) must never run in the gate -->
+                    <excludes>
+                        <exclude>**/aigenerated/**</exclude>
+                    </excludes>
                     <systemPropertyVariables>
                         <allure.results.directory>
                             ${project.build.directory}/allure-results

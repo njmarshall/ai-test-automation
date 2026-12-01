@@ -35,10 +35,10 @@ architect-level design patterns used at Google and Meta.
 | **PetStore UI (Selenium)** | 8 | ✅ Passing | Selenium WebDriver + Chrome |
 | **Total** | **103** | **✅ 0 failures** | | |
 
-| Suite | Suite file | Tests | Blocks the build? |
+| Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Default CI gate** | `testng.xml` (excludes group `live`) | 88 | Yes |
-| **Live public FHIR** | `testng-live.xml` (only group `live`: PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
+| **Default CI gate** | all test classes, `excludedGroups=live` (pom default) | 88 | Yes |
+| **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
 
 **Why live tests are separate:** PatientTests and EncounterTests call the public
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
@@ -157,7 +157,7 @@ cd ai-test-automation
 mvn clean test -pl api -am
 
 # Run the live public FHIR suite (15 tests, hapi.fhir.org)
-mvn clean test -pl api -am -Dtestng.suite=src/test/resources/testng-live.xml
+mvn clean test -pl api -am -Dgroups=live -DexcludedGroups=
 
 # Generate Allure HTML report
 mvn allure:report -pl api
@@ -330,7 +330,7 @@ Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<projec
 Every push to `main` or `develop`:
 
 1. Builds the `shared` library
-2. Runs the 88-test gate in parallel (3 threads); live FHIR tests are excluded
+2. Runs the 88-test gate (classes one at a time); live FHIR tests are excluded
 3. Generates an Allure HTML report
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days
