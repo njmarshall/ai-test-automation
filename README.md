@@ -39,6 +39,7 @@ architect-level design patterns used at Google and Meta.
 |---|---|---|---|
 | **Default CI gate** | all test classes, `excludedGroups=live` (pom default) | 88 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
+| **SauceDemo E2E UI** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests) | 12 | No (`continue-on-error`) |
 
 **Why live tests are separate:** PatientTests and EncounterTests call the public
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
@@ -108,7 +109,7 @@ ai-test-automation/
 │           │   ├── UIConfig.java       # Shared by both frameworks
 │           │   ├── ScreenshotHelper.java
 │           │   └── selenium/           # Shared Selenium utilities
-│           │       ├── DriverFactory.java          # ThreadLocal ChromeDriver
+│           │       ├── DriverFactory.java          # ThreadLocal driver, -Dbrowser=chrome|firefox
 │           │       ├── SeleniumBasePage.java       # Explicit waits only
 │           │       └── SeleniumScreenshotHelper.java
 │           │
@@ -126,6 +127,12 @@ ai-test-automation/
 │           │   ├── PriorAuthTests.java  # Async polling — WireMock scenarios
 │           │   ├── FhirTestDataFactory.java   # CRTP subclass — HIPAA-safe synthetic data
 │           │   └── HealthResponseValidator.java # CRTP subclass
+│           │
+│           ├── saucedemo/               # SauceDemo E2E (group ui-live, 6 Selenium + 6 Playwright)
+│           │   ├── SauceDemo.java       # URL, users, $ parsing shared by both tools
+│           │   ├── selenium/pages/      # LoginPageSelenium ... CheckoutCompletePageSelenium
+│           │   ├── playwright/pages/    # LoginPage ... CheckoutCompletePage
+│           │   └── ui/                  # SauceDemoSeleniumTests, SauceDemoPlaywrightTests
 │           │
 │           └── util/api/
 │               └── WireMockHelper.java  # Mock server lifecycle + stubbing
@@ -179,6 +186,12 @@ mvn test -pl api -am -Dtest="com.aitesting.healthcare.api.*"
 # UI only, Playwright and Selenium side by side
 # (Selenium is headless when CI=true or HEADLESS=true)
 HEADLESS=true mvn test -pl api -am -Dtest="com.aitesting.petstore.ui.*"
+
+# SauceDemo end-to-end UI suite (group ui-live, not in the gate)
+mvn test -pl api -am -Dgroups=ui-live -DexcludedGroups=
+# Selenium only, on Firefox (default chrome)
+mvn test -pl api -am -Dgroups=ui-live -DexcludedGroups= \
+  -Dtest=SauceDemoSeleniumTests -Dbrowser=firefox
 ```
 
 ### Run against a different environment
@@ -186,6 +199,36 @@ HEADLESS=true mvn test -pl api -am -Dtest="com.aitesting.petstore.ui.*"
 ```bash
 BASE_URL=https://staging.myapi.com mvn test -pl api -am
 ```
+
+---
+
+## UI end-to-end: Selenium vs Playwright
+
+`saucedemo/` runs the same 6 scenarios against [saucedemo.com](https://www.saucedemo.com)
+(a public shop built for automation practice) in both tools: login and inventory
+count, locked-out error, wrong-password error, price sort (checks the parsed
+prices), cart with 2 items, and full checkout (total = item total + tax, then
+"Thank you for your order!"). Each test logs in by itself, so they are independent.
+Every assertion checks one exact value. The classes are in TestNG group `ui-live`,
+which the gate excludes; CI runs them in the non-blocking
+`SauceDemo E2E (Selenium + Playwright)` job.
+
+| | Selenium (`SeleniumBasePage`) | Playwright (`BasePage`) |
+|---|---|---|
+| **Waits** | Explicit only: `WebDriverWait` + `ExpectedConditions` (`textToBe` on the page title, `visibilityOfAllElementsLocatedBy`). Implicit wait stays 0, no `Thread.sleep`. | Actions auto-wait for the element to be visible, enabled and stable. Page changes still wait explicitly: `locator.and(getByText(title, exact)).waitFor()`. |
+| **Locators** | `By.cssSelector("[data-test='...']")`, same strings as Playwright | `page.locator("[data-test='...']")`, same strings as Selenium |
+| **Setup** | `DriverFactory.create()`: a new browser process per test. `-Dbrowser=chrome\|firefox`; Selenium Manager fetches the driver. | `PlaywrightFactory`: one browser per class, a new `BrowserContext` per test. Browsers downloaded on first run. |
+| **Headless** | `CI=true` or `HEADLESS=true` | `HEADLESS` (default true) |
+
+Lessons from building it:
+- **Chrome's password leak warning.** SauceDemo's password `secret_sauce` is public,
+  so Chrome sometimes opens a "Change your password" bubble after login. It takes
+  keyboard focus, and later `sendKeys` and clicks silently do nothing (seen as the
+  postal code staying empty and Continue not moving on). `DriverFactory` turns off
+  the password manager and leak check. Playwright's Chromium has them off already.
+- **Playwright text filters take JavaScript regex.** Java's `Pattern.quote` emits
+  `\Q...\E`, which JavaScript doesn't support, so `setHasText(Pattern.compile("^" +
+  Pattern.quote(t) + "$"))` never matched. Use `getByText(t, exact)` instead.
 
 ---
 
@@ -335,6 +378,7 @@ Every push to `main` or `develop`:
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days
 6. Runs the 15 live FHIR tests in a separate `live-fhir-tests` job with `continue-on-error: true`, so a slow public server never fails the build
+7. Runs the 12 SauceDemo E2E UI tests (group `ui-live`, headless) in the `SauceDemo E2E (Selenium + Playwright)` job with `continue-on-error: true`, and uploads failure screenshots
 
 Allure report: `https://njmarshall.github.io/ai-test-automation/allure-report/`
 

@@ -157,6 +157,60 @@ jobs:
           path: api/target/surefire-reports/
           retention-days: 14
 
+  # ── SauceDemo E2E UI (non-blocking) ───────────────────────────────────────
+  # SauceDemoSeleniumTests and SauceDemoPlaywrightTests (TestNG group "ui-live")
+  # drive the public https://www.saucedemo.com shop. It is a third-party site,
+  # so the group is excluded from the gate (pom default excludedGroups=live,ui-live)
+  # and runs here with -Dgroups=ui-live -DexcludedGroups=, headless (CI=true).
+  # continue-on-error: an outage on saucedemo.com never fails the build.
+  saucedemo-e2e:
+    name: SauceDemo E2E (Selenium + Playwright)
+    runs-on: ubuntu-24.04    # pinned, matches build-and-test (ships Chrome)
+    needs: shared-unit-tests
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build shared module
+        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
+
+      - name: Run SauceDemo E2E suite (Selenium Chrome + Playwright Chromium)
+        env:
+          CI:       "true"   # Selenium headless
+          HEADLESS: "true"   # Playwright headless (UIConfig default, set explicitly)
+        run: >
+          mvn test -pl api -am --no-transfer-progress
+          -Dgroups=ui-live -DexcludedGroups=
+
+      # Surefire runs in api/, and UIConfig's screenshot dir is
+      # "api/target/screenshots", so PNGs land in api/api/target/screenshots.
+      # The glob covers that path.
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: saucedemo-screenshots
+          path: api/**/target/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: saucedemo-e2e-results
+          path: api/target/surefire-reports/
+          retention-days: 14
+
   # ── Optional: AI test generation job (runs on demand) ─────────────────────
   # Generated tests are uploaded as an artifact for human review and are
   # never pushed to main.
