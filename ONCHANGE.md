@@ -411,3 +411,13 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
   * Parameterized names change from `createQuote_validDeductibles[250](1)` to `createQuote_validDeductibles(int)[0]` (also `PetTests.findByStatus_validStatus`), which would break history in reports.
 * Action: back to 3.5.6 everywhere with `surefire-testng` 3.5.6. The Dependabot ignore for `maven-surefire-plugin` `[3.6.0,)` stays; its comment now gives these reasons.
 * Next, before trying 3.6 again: make `WireMockHelper` safe for concurrent classes (or give each class its own port), and find how the JUnit Platform TestNG engine takes group filters (likely `groups` → tags).
+
+### Upgraded: maven-minor-patch group, with a separate Allure report version
+
+* Change: on branch `deps/maven-minor-patch-allure`, applied Dependabot #23 (`mockito.version` 5.24.0 to 5.25.0, `allure.version` 2.27.0 to 2.35.6, `allure-maven` 2.12.0 to 2.18.0). This PR replaces #23.
+* Failure in #23: CI step "Generate Allure report" failed because `allure-maven` tried to download `io.qameta.allure:allure-commandline:zip:2.35.6`, which is not on Maven Central.
+* Cause: `api/pom.xml` set `<reportVersion>${allure.version}</reportVersion>`, so one property drove both the Allure Java libraries (`allure-testng`, `allure-rest-assured`) and the report tool (`allure-commandline`). They are released separately and their versions do not line up.
+* Checked Maven Central (`allure-commandline/maven-metadata.xml`): versions run up to 2.46.2 (latest and release). There is no 2.35.6 (zip returns 404); the nearest are 2.35.1 and 2.36.0. The 2.46.2 zip returns 200.
+* Fix: new root property `allure.report.version` = 2.46.2, used by `<reportVersion>` in `api/pom.xml`. A pom comment explains why it differs from `allure.version`.
+* Dependabot: `allure.report.version` is only plugin configuration, not a dependency, so Dependabot does not track it and an ignore rule would do nothing. Added a comment in `.github/dependabot.yml` instead, saying to bump it by hand to a version that exists on Maven Central.
+* Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped. `./mvnw allure:report -pl api` downloaded allure-commandline 2.46.2 and created `api/target/site/allure-maven-plugin/index.html` (88 tests in the summary).
