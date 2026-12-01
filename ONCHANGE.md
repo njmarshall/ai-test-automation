@@ -437,3 +437,29 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Browsers (Selenium suite, local, headed): Chrome 158 6/6 (10.1s), Firefox 6/6 (21.4s). Full ui-live headless (`CI=true HEADLESS=true`): 12/12 (19.2s).
 * Result: on JDK 17, `./mvnw -q clean verify` passes. Shared 70 run, 0 failures, 0 skipped. API 88 run, 0 failures, 0 skipped (unchanged; no SauceDemo class in the gate).
 * Docs: README section "UI end-to-end: Selenium vs Playwright" (comparison table: waits, locators, setup, headless), suite table, structure, run commands, CI list.
+
+## 2026.12.01
+
+### Changed: one WireMock server per test class, safe for parallel runs
+
+* Change: on branch `test/wiremock-per-class`, `WireMockHelper` is no longer one static server on fixed port 8089. Each test class creates its own instance with `WireMockHelper.startFor(getClass())`, which starts a `WireMockServer` on a dynamic free port. All stubbing helpers (`stubPost`, `stubGet`, `stubPatch`, `stubDelete`, `stubPolling`, `stubWithDelay`) are now instance methods that call `server.stubFor(...)` on that class's server. The static WireMock client (`WireMock.configureFor` / static `stubFor`), which is one client for the whole JVM, is no longer used. `reset()` and `stop()` only touch the owning class's server. The start and stop log lines include the port and class name.
+* `ApiClientFactory`: new `forWireMock(int port)`. The old no-arg `forWireMock()` (hard-coded `http://localhost:8089`) had no callers left and is removed; its Javadoc says why. Usage examples in `ApiClient`, `AsyncApiClient` and README updated. `forCreditBureau()` and `forPaymentGateway()` still default to 8089 (env-configurable placeholders, no callers), left unchanged. `api/src/test/resources/config/insurance.properties` (`BASE_URL=http://localhost:8089`) is only loaded with `ENV=insurance` and no WireMock class reads `BASE_URL`, left unchanged.
+* Test classes: `insurance.api.QuoteTests`, `PolicyTests`, `ClaimsTests`, `healthcare.api.ClaimTests`, `PriorAuthTests` start their server in `@BeforeClass`, `reset()` it in `@BeforeMethod`, `stop()` it in `@AfterClass`, and build their `ApiClient` with `forWireMock(wireMock.port())`. `api` is now an instance field (it was `static` in four classes). No test bodies or assertions changed. The stale `QuoteTests` Javadoc note about port 8089 is rewritten.
+* Surefire (`api/pom.xml`): `parallel=classes`, `threadCount=3`, with a comment on why it is safe. Methods in one class still run on one thread, in order.
+* Baseline (main, JDK 17, `./mvnw clean verify`): gate 88 methods, all pass. TestSuite time 80.6s, build 1:27 (88s wall). WireMock started 5 times, all on port 8089.
+* Proof, gate unchanged: in all 5 runs the 88 class + method names were identical to the baseline, and all 88 results were PASS (no reruns used, no flaky entries).
+
+  | Run | Result | TestSuite time | Build wall time | WireMock ports (Quote, healthcare Claim, PriorAuth, Policy, insurance Claims) |
+  |---|---|---|---|---|
+  | 1 | 88 pass, 0 fail | 30.6s | 38s | 58466, 58481, 58490, 58560, 58572 |
+  | 2 | 88 pass, 0 fail | 30.3s | 37s | 58653, 58669, 58679, 58747, 58757 |
+  | 3 | 88 pass, 0 fail | 37.4s | 44s | 58842, 58858, 58866, 58937, 58947 |
+  | 4 | 88 pass, 0 fail | 30.8s | 38s | 59029, 59044, 59053, 59123, 59134 |
+  | 5 | 88 pass, 0 fail | 31.2s | 39s | 59216, 59232, 59241, 59312, 59322 |
+
+* Finding: in the full gate, TestNG put all 5 WireMock classes on one thread (`Surefire test-2`), one after another, while the other two threads ran PetStore API and UI classes. So the 5 gate runs prove the gate is stable with parallel classes, but not that WireMock classes are safe when they overlap. Extra proof below.
+* Proof, WireMock classes overlapping: ran only the 5 WireMock classes (`-Dtest=QuoteTests,PolicyTests,ClaimsTests,ClaimTests,PriorAuthTests -DrerunFailingTestsCount=0`). The log shows 3 servers started at the same millisecond on 3 threads (QuoteTests 59363, ClaimTests 59365, PriorAuthTests 59364), then PolicyTests and ClaimsTests on new ports as threads freed up. 3 runs in a row: 43/43 pass each time.
+* Control (main's static helper, same command plus `-Dparallel=classes -DthreadCount=3`, in a temporary worktree): 4 fail, 35 skipped, 8 pass, with `Failed to bind to /0.0.0.0:8089` 16 times. This is the race the refactor removes.
+* Proof, a broken stub stays in its class: changed the `healthcare.api.ClaimTests.getClaim_found_returns200` stub path to `/Claim/BROKEN-ON-PURPOSE` (`PriorAuthTests` also stubs `/Claim` paths, so a shared server could hide or spread this). WireMock-only parallel run: 1 fail (that method, `Expected: <200> but: was <404>`), 42 pass. Full gate with retries off: 1 fail (same method), 87 pass. Stub restored; the final `./mvnw clean verify` matched the baseline method list and results exactly.
+* Known limit: `PlaywrightFactory` is static (one Playwright, browser and page per JVM). With parallel classes, two Playwright classes in one Surefire run would share it. Today each run has at most one (gate: `PetStoreUITests`; `ui-live`: `SauceDemoPlaywrightTests`). The pom comment says to make it per-thread before adding a second.
+* Result: on JDK 17, `./mvnw clean verify` passes. Shared 70 run, 0 failures. API 88 run, 0 failures, 0 skipped. Gate TestSuite time is about 31s (was 81s).

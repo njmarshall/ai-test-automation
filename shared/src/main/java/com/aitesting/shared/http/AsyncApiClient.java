@@ -40,7 +40,7 @@ import java.util.List;
  * ═══════════════════════════════════════════════════════════════════════
  *
  *   // Pattern 1 — Polling:
- *   ApiClient api = ApiClientFactory.forWireMock();
+ *   ApiClient api = ApiClientFactory.forWireMock(wireMock.port());
  *   Response result = AsyncApiClient.pollUntil(
  *       api,
  *       "/prior-auth/PA-123",

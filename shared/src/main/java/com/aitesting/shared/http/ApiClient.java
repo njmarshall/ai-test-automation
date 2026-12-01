@@ -31,7 +31,7 @@ import java.util.Map;
  *     Uses ApiClient.DEFAULT.get() or static helper methods.
  *
  *   Phase 2 (insurance — new):
- *     Uses ApiClientFactory.forWireMock() → instance methods.
+ *     Uses ApiClientFactory.forWireMock(port) → instance methods.
  *
  * ═══════════════════════════════════════════════════════════════════════
  * USAGE
@@ -42,7 +42,7 @@ import java.util.Map;
  *   Response r = ApiClient.DEFAULT.post("/pet", payload);
  *
  *   // New instance style (insurance via factory):
- *   ApiClient api = ApiClientFactory.forWireMock();
+ *   ApiClient api = ApiClientFactory.forWireMock(wireMock.port());
  *   Response r = api.get("/claims/123");
  *   Response r = api.post("/claims", payload);
  */

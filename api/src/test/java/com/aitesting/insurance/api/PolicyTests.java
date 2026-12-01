@@ -116,12 +116,13 @@ public class PolicyTests {
         """;
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
-    private static ApiClient api;
+    private WireMockHelper wireMock;
+    private ApiClient api;
 
     @BeforeClass(alwaysRun = true)
     public void suiteSetup() {
-        WireMockHelper.start();
-        api = ApiClientFactory.forWireMock();
+        wireMock = WireMockHelper.startFor(getClass());
+        api = ApiClientFactory.forWireMock(wireMock.port());
 
         AllureHelper.description(
             "insurance Policy API — bind, retrieve and cancel " +
@@ -131,12 +132,12 @@ public class PolicyTests {
 
     @AfterClass(alwaysRun = true)
     public void suiteTeardown() {
-        WireMockHelper.stop();
+        if (wireMock != null) wireMock.stop();
     }
 
     @BeforeMethod(alwaysRun = true)
     public void resetStubs() {
-        WireMockHelper.reset();
+        wireMock.reset();
     }
 
     // ── POST /policies ────────────────────────────────────────────────────────
@@ -146,7 +147,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("Binding an approved quote should create an active policy.")
     public void bindPolicy_approvedQuote_returnsActive() {
-        WireMockHelper.stubPost("/policies", 201, POLICY_ACTIVE);
+        wireMock.stubPost("/policies", 201, POLICY_ACTIVE);
         AllureHelper.parameter("Quote ID", QUOTE_ID);
 
         Response response = api.post("/policies", InsuranceTestDataFactory.bindPolicyRequest(QUOTE_ID));
@@ -165,13 +166,13 @@ public class PolicyTests {
     @Description("Annual payment should produce lower total cost than 12x monthly.")
     public void bindPolicy_annualVsMonthly_annualIsCheaper() {
         // Annual bind
-        WireMockHelper.stubPost("/policies", 201, POLICY_ANNUAL);
+        wireMock.stubPost("/policies", 201, POLICY_ANNUAL);
         Response annualResp = api.post("/policies", InsuranceTestDataFactory.bindPolicyRequest(QUOTE_ID));
 
-        WireMockHelper.reset();
+        wireMock.reset();
 
         // Monthly bind
-        WireMockHelper.stubPost("/policies", 201, POLICY_MONTHLY);
+        wireMock.stubPost("/policies", 201, POLICY_MONTHLY);
         Response monthlyResp = api.post("/policies", InsuranceTestDataFactory.bindPolicyRequest(QUOTE_ID));
 
         AllureHelper.attachResponse("POST /policies (annual)",  annualResp);
@@ -204,7 +205,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Binding with non-existent quote ID should return 404.")
     public void bindPolicy_invalidQuoteId_returns404() {
-        WireMockHelper.stubPost("/policies", 404, QUOTE_NOT_FOUND);
+        wireMock.stubPost("/policies", 404, QUOTE_NOT_FOUND);
 
         Response response = api.post("/policies", InsuranceTestDataFactory.bindPolicyRequest(
                     "QT-DOES-NOT-EXIST"));
@@ -220,7 +221,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("Binding with backdated effective date should return 400.")
     public void bindPolicy_backdatedDate_returns400() {
-        WireMockHelper.stubPost("/policies", 400, BAD_REQUEST);
+        wireMock.stubPost("/policies", 400, BAD_REQUEST);
 
         Response response = api.post("/policies", InsuranceTestDataFactory.backdatedPolicyRequest(QUOTE_ID));
         AllureHelper.attachResponse("POST /policies (backdated)", response);
@@ -237,7 +238,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("GET /policies/{id} for active policy should return 200 with full details.")
     public void getPolicyById_found_returns200() {
-        WireMockHelper.stubGet("/policies/" + POLICY_ID, 200, POLICY_FOUND);
+        wireMock.stubGet("/policies/" + POLICY_ID, 200, POLICY_FOUND);
         AllureHelper.parameter("Policy ID", POLICY_ID);
 
         Response response = api.get("/policies/" + POLICY_ID);
@@ -256,7 +257,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /policies/{id} for non-existent policy should return 404.")
     public void getPolicyById_notFound_returns404() {
-        WireMockHelper.stubGet("/policies/" + GHOST_ID, 404, NOT_FOUND);
+        wireMock.stubGet("/policies/" + GHOST_ID, 404, NOT_FOUND);
         AllureHelper.parameter("Ghost Policy ID", GHOST_ID);
 
         Response response = api.get("/policies/" + GHOST_ID);
@@ -274,7 +275,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Cancelling an active policy should return 200 and status cancelled.")
     public void cancelPolicy_active_returns200() {
-        WireMockHelper.stubPatch(
+        wireMock.stubPatch(
             "/policies/" + POLICY_ID + "/cancel", 200, POLICY_CANCELLED);
         AllureHelper.parameter("Policy ID", POLICY_ID);
 
@@ -292,7 +293,7 @@ public class PolicyTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("Cancelling an already-cancelled policy should return 409 Conflict.")
     public void cancelPolicy_alreadyCancelled_returns409() {
-        WireMockHelper.stubPatch(
+        wireMock.stubPatch(
             "/policies/" + POLICY_ID + "/cancel", 409, CONFLICT);
         AllureHelper.parameter("Policy ID", POLICY_ID);
 
