@@ -18,11 +18,12 @@
     <properties>
         <!-- TestNG groups select the suite. Every test class Surefire finds runs,
              so new classes need no registration.
-             Default (CI gate): all tests except group "live".
+             Default (CI gate): all tests except groups "live" and "ui-live".
              Live public FHIR:  -Dgroups=live -DexcludedGroups=
+             SauceDemo E2E UI:  -Dgroups=ui-live -DexcludedGroups= [-Dbrowser=firefox]
              (the empty -DexcludedGroups= clears the default exclusion) -->
         <groups></groups>
-        <excludedGroups>live</excludedGroups>
+        <excludedGroups>live,ui-live</excludedGroups>
     </properties>
 
     <dependencies>
