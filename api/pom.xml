@@ -130,7 +130,9 @@
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-maven</artifactId>
                 <configuration>
-                    <reportVersion>${allure.version}</reportVersion>
+                    <!-- Report tool version, separate from the Allure libraries:
+                         see allure.report.version in the root pom.xml. -->
+                    <reportVersion>${allure.report.version}</reportVersion>
                 </configuration>
             </plugin>
         </plugins>

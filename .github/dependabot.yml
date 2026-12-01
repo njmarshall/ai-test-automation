@@ -15,6 +15,10 @@ updates:
       # Major upgrades are planned by hand, one per branch.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    # Not tracked: allure.report.version (root pom.xml) is the allure-commandline
+    # zip that allure-maven downloads. It is plugin configuration, not a
+    # dependency, so Dependabot never bumps it and no ignore is needed. Update
+    # it by hand to a version that exists on Maven Central.
     groups:
       maven-minor-patch:
         update-types:
