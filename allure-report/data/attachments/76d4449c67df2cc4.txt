@@ -1,0 +1,6354 @@
+=== GET /pet/findByStatus?status=available ===
+Status: 200
+Time: 14ms
+Content-Type: application/json
+
+Body:
+[
+    {
+        "id": 9223372036854775593,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775594,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775595,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775596,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775597,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775598,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775599,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775600,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775601,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775602,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775603,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 304586,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-304586",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775604,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775605,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 732342,
+        "category": {
+            "id": 732342,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 732342,
+                "name": "kangs tag 732342"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775606,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775607,
+        "category": {
+            "id": 100,
+            "name": "Dinosaur"
+        },
+        "name": "Tyrannosaurus",
+        "photoUrls": [
+            "http://en.wikipedia.org/wiki/Tyrannosaurus#/media/File:Tyrannosaurus_rex_mmartyniuk.png"
+        ],
+        "tags": [
+            {
+                "id": 100,
+                "name": "reptile"
+            },
+            {
+                "id": 101,
+                "name": "dinosaur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775611,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 493812,
+        "category": {
+            "id": 493812,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 493812,
+                "name": "kangs tag 493812"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 592101,
+        "category": {
+            "id": 592101,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 592101,
+                "name": "kangs tag 592101"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775650,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775651,
+        "category": {
+            "id": 62141387,
+            "name": "Барсик"
+        },
+        "name": "Котик",
+        "photoUrls": [
+            "sunt sit irure",
+            "tempor v"
+        ],
+        "tags": [
+            {
+                "id": -64846348,
+                "name": "in nisi do et"
+            },
+            {
+                "id": -7825060,
+                "name": "esse velit dolor laboris"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 102,
+        "category": {
+            "id": 102,
+            "name": "Cat"
+        },
+        "name": "Tom",
+        "photoUrls": [
+            "CatURL"
+        ],
+        "tags": [
+            {
+                "id": 1002,
+                "name": "Angry"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775658,
+        "category": {
+            "id": 0,
+            "name": "iggy"
+        },
+        "name": "yuggy",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "cccc"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775659,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775660,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775661,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9999999,
+        "category": {
+            "id": 3,
+            "name": "Baks"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "Baks"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775663,
+        "category": {
+            "id": 0,
+            "name": "Ani"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 636432,
+        "category": {
+            "id": 636432,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 636432,
+                "name": "kangs tag 636432"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 17122019,
+        "category": {
+            "id": 17122019,
+            "name": "cat"
+        },
+        "name": "tomas",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 17122019,
+                "name": "domestic cat"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 217980,
+        "category": {
+            "id": 217980,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 217980,
+                "name": "kangs tag 217980"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 345389,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 361220,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 736902,
+        "category": {
+            "id": 736902,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 736902,
+                "name": "kangs tag 736902"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 365935,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 897572,
+        "category": {
+            "id": 897572,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 897572,
+                "name": "kangs tag 897572"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 150951,
+        "category": {
+            "id": 150951,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 150951,
+                "name": "kangs tag 150951"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 353277,
+        "category": {
+            "id": 353277,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 353277,
+                "name": "kangs tag 353277"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 685191,
+        "category": {
+            "id": 685191,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 685191,
+                "name": "kangs tag 685191"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 436332,
+        "category": {
+            "id": 436332,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 436332,
+                "name": "kangs tag 436332"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 392086,
+        "category": {
+            "id": 392086,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 392086,
+                "name": "kangs tag 392086"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 714292,
+        "category": {
+            "id": 714292,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 714292,
+                "name": "kangs tag 714292"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 278430,
+        "category": {
+            "id": 278430,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 278430,
+                "name": "kangs tag 278430"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 987964,
+        "category": {
+            "id": 987964,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 987964,
+                "name": "kangs tag 987964"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 426803,
+        "category": {
+            "id": 426803,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 426803,
+                "name": "kangs tag 426803"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 52584,
+        "category": {
+            "id": 52584,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 52584,
+                "name": "kangs tag 52584"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 988581,
+        "category": {
+            "id": 988581,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 988581,
+                "name": "kangs tag 988581"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 581045,
+        "category": {
+            "id": 581045,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 581045,
+                "name": "kangs tag 581045"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 748401,
+        "category": {
+            "id": 748401,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 748401,
+                "name": "kangs tag 748401"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 191739,
+        "category": {
+            "id": 191739,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 191739,
+                "name": "kangs tag 191739"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 334326,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 366699,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 365194,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 356075,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 791434,
+        "category": {
+            "id": 791434,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 791434,
+                "name": "kangs tag 791434"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 367493,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 112527,
+        "category": {
+            "id": 112527,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 112527,
+                "name": "kangs tag 112527"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 567814,
+        "category": {
+            "id": 567814,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 567814,
+                "name": "kangs tag 567814"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 894455,
+        "category": {
+            "id": 894455,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 894455,
+                "name": "kangs tag 894455"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 114717,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-114717",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 309694,
+        "category": {
+            "id": 309694,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 309694,
+                "name": "kangs tag 309694"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 489820,
+        "category": {
+            "id": 489820,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 489820,
+                "name": "kangs tag 489820"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 349486,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 377666,
+        "category": {
+            "id": 377666,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 377666,
+                "name": "kangs tag 377666"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 63550,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-63550",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 923893,
+        "category": {
+            "id": 923893,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 923893,
+                "name": "kangs tag 923893"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 364324,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775776,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775777,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie1",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 434200,
+        "category": {
+            "id": 434200,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 434200,
+                "name": "kangs tag 434200"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775801,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 343895,
+        "category": {
+            "id": 343895,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 343895,
+                "name": "kangs tag 343895"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2210,
+        "category": {
+            "id": 2210,
+            "name": "Hedwig"
+        },
+        "name": "Hedwig",
+        "photoUrls": [
+            "www.harrypotter.org"
+        ],
+        "tags": [
+            {
+                "id": 2210,
+                "name": "Hedwig"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 767023,
+        "category": {
+            "id": 767023,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 767023,
+                "name": "kangs tag 767023"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 177405,
+        "category": {
+            "id": 177405,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 177405,
+                "name": "kangs tag 177405"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 447754,
+        "category": {
+            "id": 447754,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 447754,
+                "name": "kangs tag 447754"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 935867,
+        "category": {
+            "id": 935867,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 935867,
+                "name": "kangs tag 935867"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 460665,
+        "category": {
+            "id": 460665,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 460665,
+                "name": "kangs tag 460665"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 16,
+        "name": "clara",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796071110287,
+        "name": "CypressTester",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 900961,
+        "category": {
+            "id": 900961,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 900961,
+                "name": "kangs tag 900961"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 805263,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 455380,
+        "category": {
+            "id": 455380,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 455380,
+                "name": "kangs tag 455380"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 921062,
+        "category": {
+            "id": 921062,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 921062,
+                "name": "kangs tag 921062"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 796623,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 425978,
+        "category": {
+            "id": 425978,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 425978,
+                "name": "kangs tag 425978"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 802930,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 465132,
+        "category": {
+            "id": 465132,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 465132,
+                "name": "kangs tag 465132"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 130462,
+        "category": {
+            "id": 130462,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 130462,
+                "name": "kangs tag 130462"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 775101,
+        "category": {
+            "id": 775101,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 775101,
+                "name": "kangs tag 775101"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 806050,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 857763,
+        "category": {
+            "id": 857763,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 857763,
+                "name": "kangs tag 857763"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 803750,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 45862,
+        "category": {
+            "id": 45862,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 45862,
+                "name": "kangs tag 45862"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 655115,
+        "category": {
+            "id": 655115,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 655115,
+                "name": "kangs tag 655115"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 196672,
+        "category": {
+            "id": 196672,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 196672,
+                "name": "kangs tag 196672"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 799860,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 537881,
+        "category": {
+            "id": 537881,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 537881,
+                "name": "kangs tag 537881"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 166132,
+        "category": {
+            "id": 166132,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 166132,
+                "name": "kangs tag 166132"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 802175,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 674889,
+        "category": {
+            "id": 674889,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 674889,
+                "name": "kangs tag 674889"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 455075,
+        "category": {
+            "id": 455075,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 455075,
+                "name": "kangs tag 455075"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 831840,
+        "category": {
+            "id": 831840,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 831840,
+                "name": "kangs tag 831840"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 804527,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 45894,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-45894",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 466146,
+        "category": {
+            "id": 466146,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 466146,
+                "name": "kangs tag 466146"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 71834,
+        "category": {
+            "id": 71834,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 71834,
+                "name": "kangs tag 71834"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 801406,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 24008,
+        "category": {
+            "id": 24008,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 24008,
+                "name": "kangs tag 24008"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 783593,
+        "category": {
+            "id": 783593,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 783593,
+                "name": "kangs tag 783593"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 800606,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 123456789,
+        "name": "TestDoggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 680248149,
+        "category": {
+            "id": 2,
+            "name": "Gatos"
+        },
+        "photoUrls": [
+            "https://patitas.example/fotos/mascota.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 338689350,
+        "category": {
+            "id": 2,
+            "name": "Gatos"
+        },
+        "name": "Luna",
+        "photoUrls": [
+            "https://patitas.example/fotos/mascota.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 44037029,
+        "category": {
+            "id": 55461079,
+            "name": "Мурка"
+        },
+        "name": "Котичка",
+        "photoUrls": [
+            "consequat sint tempor",
+            "amet consequat labore"
+        ],
+        "tags": [
+            {
+                "id": 31524971,
+                "name": "minim ut nostrud"
+            },
+            {
+                "id": -48012393,
+                "name": "dolor sunt"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 60687598,
+        "category": {
+            "id": 75968968,
+            "name": "irure repr"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "cupidatat dolore tempor nostrud",
+            "do reprehende"
+        ],
+        "tags": [
+            {
+                "id": -69000706,
+                "name": "ut consectetur tempor amet"
+            },
+            {
+                "id": 27016153,
+                "name": "consequat"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 879789789790381,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "Snoopdoggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6089,
+        "category": {
+            "id": 6089,
+            "name": "nemo 1"
+        },
+        "name": "fishs",
+        "photoUrls": [
+            "https://w.forfun.com/fetch/ec/ec21683f58319755608a051e2a73c659.jpeg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2334563,
+        "category": {
+            "id": 2,
+            "name": "dog"
+        },
+        "name": "doggie-yoggie",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 44403346,
+        "category": {
+            "id": -7356342,
+            "name": "qui dolor"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "dolore mollit dolo",
+            "qui in laborum "
+        ],
+        "tags": [
+            {
+                "id": 29212366,
+                "name": "ullamc"
+            },
+            {
+                "id": 68937462,
+                "name": "et in sit"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 80,
+        "category": {
+            "id": 10,
+            "name": "Рыба"
+        },
+        "name": "Дружок",
+        "photoUrls": [
+            "esse Ut elit",
+            "sint magna"
+        ],
+        "tags": [
+            {
+                "id": -36555706,
+                "name": "voluptate dolor nulla labore"
+            },
+            {
+                "id": 3842154,
+                "name": "deserunt "
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 70586304,
+        "category": {
+            "id": 22059979,
+            "name": "fish"
+        },
+        "name": "nemo",
+        "photoUrls": [
+            "tempor laboris",
+            "https://klev26.ru/wp-content/uploads/b/d/4/bd40f13a82154aa08445aee40cf1186d.jpeg"
+        ],
+        "tags": [
+            {
+                "id": -16259777,
+                "name": "qui veniam fugia"
+            },
+            {
+                "id": 16047041,
+                "name": "Duis ex ut"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 70586304435,
+        "category": {
+            "id": 22059979,
+            "name": "fishs"
+        },
+        "name": "nemo fish",
+        "photoUrls": [
+            "tempor laboris",
+            "https://klev26.ru/wp-content/uploads/b/d/4/bd40f13a82154aa08445aee40cf1186d.jpeg"
+        ],
+        "tags": [
+            {
+                "id": -16259777,
+                "name": "qui veniam fugia"
+            },
+            {
+                "id": 16047041,
+                "name": "Duis ex ut"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 5132,
+        "name": "Frankie",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796073219280,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Bruno",
+        "photoUrls": [
+            "https://example.com/bruno.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 995735,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 294273,
+        "category": {
+            "id": 294273,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 294273,
+                "name": "kangs tag 294273"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 947219,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 458909,
+        "category": {
+            "id": 458909,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 458909,
+                "name": "kangs tag 458909"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 953377,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 299963,
+        "category": {
+            "id": 299963,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 299963,
+                "name": "kangs tag 299963"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 126476,
+        "category": {
+            "id": 126476,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 126476,
+                "name": "kangs tag 126476"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 257881,
+        "category": {
+            "id": 257881,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 257881,
+                "name": "kangs tag 257881"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 316499,
+        "category": {
+            "id": 316499,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 316499,
+                "name": "kangs tag 316499"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 271244,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 25094,
+        "category": {
+            "id": 25094,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 25094,
+                "name": "kangs tag 25094"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 411101,
+        "category": {
+            "id": 411101,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 411101,
+                "name": "kangs tag 411101"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 274948,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 877466,
+        "category": {
+            "id": 877466,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 877466,
+                "name": "kangs tag 877466"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 392643,
+        "category": {
+            "id": 392643,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 392643,
+                "name": "kangs tag 392643"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 13629,
+        "category": {
+            "id": 13629,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 13629,
+                "name": "kangs tag 13629"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 590002,
+        "category": {
+            "id": 590002,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 590002,
+                "name": "kangs tag 590002"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 351092,
+        "category": {
+            "id": 351092,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 351092,
+                "name": "kangs tag 351092"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 648048,
+        "category": {
+            "id": 648048,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 648048,
+                "name": "kangs tag 648048"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 701989,
+        "category": {
+            "id": 701989,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 701989,
+                "name": "kangs tag 701989"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 65519,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-65519",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 583626,
+        "category": {
+            "id": 583626,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 583626,
+                "name": "kangs tag 583626"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 243678,
+        "category": {
+            "id": 243678,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 243678,
+                "name": "kangs tag 243678"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 896052,
+        "category": {
+            "id": 896052,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 896052,
+                "name": "kangs tag 896052"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 980436,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 273138,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 659212,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-659212",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 822434,
+        "category": {
+            "id": 822434,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 822434,
+                "name": "kangs tag 822434"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 77304,
+        "category": {
+            "id": 77304,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 77304,
+                "name": "kangs tag 77304"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 498813,
+        "category": {
+            "id": 498813,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 498813,
+                "name": "kangs tag 498813"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 273976,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 552306,
+        "category": {
+            "id": 552306,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 552306,
+                "name": "kangs tag 552306"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 887326,
+        "category": {
+            "id": 887326,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 887326,
+                "name": "kangs tag 887326"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 474084,
+        "category": {
+            "id": 474084,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 474084,
+                "name": "kangs tag 474084"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 477055,
+        "category": {
+            "id": 477055,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 477055,
+                "name": "kangs tag 477055"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 53826,
+        "category": {
+            "id": 53826,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 53826,
+                "name": "kangs tag 53826"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 741893,
+        "category": {
+            "id": 741893,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 741893,
+                "name": "kangs tag 741893"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 820285,
+        "category": {
+            "id": 820285,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 820285,
+                "name": "kangs tag 820285"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 961511,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 210990,
+        "category": {
+            "id": 210990,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 210990,
+                "name": "kangs tag 210990"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 946274,
+        "category": {
+            "id": 946274,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 946274,
+                "name": "kangs tag 946274"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 953494,
+        "category": {
+            "id": 953494,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 953494,
+                "name": "kangs tag 953494"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 904075,
+        "category": {
+            "id": 904075,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 904075,
+                "name": "kangs tag 904075"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 22883,
+        "category": {
+            "id": 22883,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 22883,
+                "name": "kangs tag 22883"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 966243,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 277439,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 312137,
+        "category": {
+            "id": 312137,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 312137,
+                "name": "kangs tag 312137"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 192843,
+        "category": {
+            "id": 192843,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 192843,
+                "name": "kangs tag 192843"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 384886,
+        "category": {
+            "id": 384886,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 384886,
+                "name": "kangs tag 384886"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 92972,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-92972",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 159345,
+        "category": {
+            "id": 159345,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 159345,
+                "name": "kangs tag 159345"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 988146,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 209821,
+        "category": {
+            "id": 209821,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 209821,
+                "name": "kangs tag 209821"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 892279,
+        "category": {
+            "id": 892279,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 892279,
+                "name": "kangs tag 892279"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 147725,
+        "category": {
+            "id": 147725,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 147725,
+                "name": "kangs tag 147725"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 265177,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 996616,
+        "category": {
+            "id": 996616,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 996616,
+                "name": "kangs tag 996616"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2836,
+        "category": {
+            "id": 2836,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 2836,
+                "name": "kangs tag 2836"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 680039,
+        "category": {
+            "id": 680039,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 680039,
+                "name": "kangs tag 680039"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 379661,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestDog-379661",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 420633,
+        "category": {
+            "id": 420633,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 420633,
+                "name": "kangs tag 420633"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 80433,
+        "category": {
+            "id": 80433,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 80433,
+                "name": "kangs tag 80433"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 704614,
+        "category": {
+            "id": 704614,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 704614,
+                "name": "kangs tag 704614"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 275822,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 272165,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 415473,
+        "category": {
+            "id": 415473,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 415473,
+                "name": "kangs tag 415473"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 7153,
+        "category": {
+            "id": 7153,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 7153,
+                "name": "kangs tag 7153"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 480587,
+        "category": {
+            "id": 480587,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 480587,
+                "name": "kangs tag 480587"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 955316,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 264999,
+        "category": {
+            "id": 264999,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 264999,
+                "name": "kangs tag 264999"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 694129,
+        "category": {
+            "id": 694129,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 694129,
+                "name": "kangs tag 694129"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 973831,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 913452,
+        "category": {
+            "id": 913452,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 913452,
+                "name": "kangs tag 913452"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 583484,
+        "category": {
+            "id": 583484,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 583484,
+                "name": "kangs tag 583484"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 954356,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 109877,
+        "category": {
+            "id": 109877,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 109877,
+                "name": "kangs tag 109877"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 724920,
+        "category": {
+            "id": 724920,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 724920,
+                "name": "kangs tag 724920"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 278327,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 99546,
+        "category": {
+            "id": 99546,
+            "name": "kangs name"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "kangs url"
+        ],
+        "tags": [
+            {
+                "id": 99546,
+                "name": "kangs tag 99546"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796073845143,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Bruno",
+        "photoUrls": [
+            "https://example.com/bruno.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 276618,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "TestPet_XML",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796073885509,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Bruno",
+        "photoUrls": [
+            "https://example.com/bruno.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 120,
+        "category": {
+            "id": 5,
+            "name": "cats"
+        },
+        "photoUrls": [
+            "https://example.com/missing-name.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 202611170001,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "PutPetAutomationSource",
+        "photoUrls": [
+            "https://example.com/put-pet-source.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automation"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 202611170762,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "PutPetAutomationSource",
+        "photoUrls": [
+            "https://example.com/put-pet-source.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automation"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796074657096,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Bruno",
+        "photoUrls": [
+            "https://example.com/bruno.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 13923,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6666,
+        "category": {
+            "id": 2,
+            "name": "for"
+        },
+        "name": "fun",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9667742,
+        "category": {
+            "id": 1,
+            "name": "Animale Dolofane"
+        },
+        "name": "Panda",
+        "photoUrls": [
+            "/test"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 16192485,
+        "category": {
+            "id": 62291983,
+            "name": "consectetur nostrud"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "ipsum incididunt in",
+            "magna ullamco et"
+        ],
+        "tags": [
+            {
+                "id": 25068722,
+                "name": "velit dolore labore"
+            },
+            {
+                "id": 75633110,
+                "name": "tempor sunt quis et officia"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 85964529,
+        "category": {
+            "id": -85148330,
+            "name": "eiusmod occaecat minim anim"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "sed eu nulla",
+            "sed magna mollit"
+        ],
+        "tags": [
+            {
+                "id": -19521509,
+                "name": "adipisicing in"
+            },
+            {
+                "id": -44277506,
+                "name": "mollit aliquip sed in"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 19764410,
+        "category": {
+            "id": -5476781,
+            "name": "quis sit aute anim"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "commodo elit irure",
+            "quis consequat deserunt eu eiusmod"
+        ],
+        "tags": [
+            {
+                "id": 24327777,
+                "name": "nostrud sed"
+            },
+            {
+                "id": -89952348,
+                "name": "sunt aliquip"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 8,
+        "category": {
+            "id": 3,
+            "name": "Pete"
+        },
+        "name": "Doge",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 6,
+                "name": "Cate"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 726,
+        "category": {
+            "id": 0,
+            "name": "Labrador"
+        },
+        "name": "Lonie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 726,
+                "name": "Cute-lab"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 42185241,
+        "category": {
+            "id": -36607462,
+            "name": "occaecat minim"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "Duis ea dolor anim",
+            "Lorem quis deserunt occaecat"
+        ],
+        "tags": [
+            {
+                "id": -22418181,
+                "name": "ipsum sit ad"
+            },
+            {
+                "id": 47214278,
+                "name": "Lorem nulla"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 25253093,
+        "category": {
+            "id": -8712087,
+            "name": "incididunt ullamco Lorem pariatur"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "in nulla",
+            "consequat officia aliqua sint"
+        ],
+        "tags": [
+            {
+                "id": 1776061,
+                "name": "pariatur Excepteur"
+            },
+            {
+                "id": -16418227,
+                "name": "cupidatat eu est veniam"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 74784015,
+        "category": {
+            "id": -66411488,
+            "name": "velit"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "Ut",
+            "culpa consectetur aliqua adipisicing"
+        ],
+        "tags": [
+            {
+                "id": 17942317,
+                "name": "consectetur laboris pariatur proid"
+            },
+            {
+                "id": 62813114,
+                "name": "sint"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9898989899,
+        "category": {
+            "id": 0,
+            "name": "cat"
+        },
+        "name": "marko",
+        "photoUrls": [
+            "undefined"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "new"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 989898989945421,
+        "category": {
+            "id": 9898989899,
+            "name": "cat one's"
+        },
+        "name": "marko one love",
+        "photoUrls": [
+            "null"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "cat"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9879,
+        "category": {
+            "id": 900,
+            "name": "dogs"
+        },
+        "name": "Pushok",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 103,
+        "category": {
+            "id": 103,
+            "name": "Mouse"
+        },
+        "name": "Jerry",
+        "photoUrls": [
+            "MouseURL"
+        ],
+        "tags": [
+            {
+                "id": 1003,
+                "name": "Little"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 44287874,
+        "category": {
+            "id": 56142504,
+            "name": "proident in culpa"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "deserunt nisi occaecat adipisicing elit",
+            "volup"
+        ],
+        "tags": [
+            {
+                "id": 75841058,
+                "name": "enim elit labore aute"
+            },
+            {
+                "id": 81012343,
+                "name": "ullamco eiusmod aute pariatur"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 15476522,
+        "category": {
+            "id": 85459667,
+            "name": "minim cupidatat sunt nisi veniam"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "aliqua",
+            "consectetur esse"
+        ],
+        "tags": [
+            {
+                "id": -18585804,
+                "name": "quis Ut"
+            },
+            {
+                "id": 3151360,
+                "name": "quis ut deserunt dolor"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 90786519,
+        "category": {
+            "id": 99414709,
+            "name": "ut velit veniam"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "magna quis",
+            "ut sit cillum commodo"
+        ],
+        "tags": [
+            {
+                "id": -22825790,
+                "name": "Excepteur veniam"
+            },
+            {
+                "id": 57872918,
+                "name": "magna et"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 16857494,
+        "category": {
+            "id": 22812970,
+            "name": "Lorem"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "consectetur officia commodo",
+            "mollit non"
+        ],
+        "tags": [
+            {
+                "id": -72572843,
+                "name": "deserunt quis dolore aliquip eu"
+            },
+            {
+                "id": -8902430,
+                "name": "voluptate aliqua"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 18035,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 20712,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 23048,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 18419,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 23523,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 13541,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 309656956,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 630241109,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 27216,
+        "category": {
+            "id": 13,
+            "name": "ageGroup"
+        },
+        "name": "Michi",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 112233,
+        "category": {
+            "id": 30,
+            "name": "Eq-dog"
+        },
+        "name": "Postman",
+        "photoUrls": [
+            "URLLink"
+        ],
+        "tags": [
+            {
+                "id": 10,
+                "name": "Doberman"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 18767,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 27241,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-570b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 5270697,
+        "category": {
+            "id": 86672200,
+            "name": "sunt nulla quis"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "ut voluptate amet nulla",
+            "aliquip velit sunt"
+        ],
+        "tags": [
+            {
+                "id": 13740046,
+                "name": "dolore in aliquip in"
+            },
+            {
+                "id": -88982321,
+                "name": "sint incididunt"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 186,
+        "category": {
+            "id": 0,
+            "name": "Orion27"
+        },
+        "name": "catty",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2900270,
+        "category": {
+            "id": -54796499,
+            "name": "deserunt occaecat proid"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "aliqua ipsum dolor ex mollit",
+            "eiusmod"
+        ],
+        "tags": [
+            {
+                "id": -46754783,
+                "name": "adipisicing deserunt sint"
+            },
+            {
+                "id": 83307683,
+                "name": "laborum"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 20,
+        "category": {
+            "id": 1,
+            "name": "dog_category"
+        },
+        "name": "dogname1",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "dogname1"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 10487,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-670b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 20388,
+        "category": {
+            "id": 16,
+            "name": "ageGroup"
+        },
+        "name": "max",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-670b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 5,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 112,
+        "category": {
+            "id": 2,
+            "name": "Tommy"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "Jacky"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 112121212121,
+        "category": {
+            "id": 2,
+            "name": "Tommy12"
+        },
+        "name": "doggie1",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "Jack1y"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 3041996,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "YovannyPet",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 519792597,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 25369,
+        "category": {
+            "id": 14,
+            "name": "ageGroup"
+        },
+        "name": "luna",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-670b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 3,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 25361,
+        "category": {
+            "id": 16,
+            "name": "ageGroup"
+        },
+        "name": "max",
+        "photoUrls": [
+            "https://images.unsplash.com/photo-1561948955-670b1f0c3e4d"
+        ],
+        "tags": [
+            {
+                "id": 5,
+                "name": "ownerId"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 767395973,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 742108071,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 808991121,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9474,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Test Pet 20261201_065352",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 17047,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Pet with available status",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1234,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Duplicate ID Pet",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 220853,
+        "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "photoUrls": [
+            "https://example.com/photo0.jpg",
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg",
+            "https://example.com/photo3.jpg",
+            "https://example.com/photo4.jpg",
+            "https://example.com/photo5.jpg",
+            "https://example.com/photo6.jpg",
+            "https://example.com/photo7.jpg",
+            "https://example.com/photo8.jpg",
+            "https://example.com/photo9.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "tag0"
+            },
+            {
+                "id": 1,
+                "name": "tag1"
+            },
+            {
+                "id": 2,
+                "name": "tag2"
+            },
+            {
+                "id": 3,
+                "name": "tag3"
+            },
+            {
+                "id": 4,
+                "name": "tag4"
+            },
+            {
+                "id": 5,
+                "name": "tag5"
+            },
+            {
+                "id": 6,
+                "name": "tag6"
+            },
+            {
+                "id": 7,
+                "name": "tag7"
+            },
+            {
+                "id": 8,
+                "name": "tag8"
+            },
+            {
+                "id": 9,
+                "name": "tag9"
+            },
+            {
+                "id": 10,
+                "name": "tag10"
+            },
+            {
+                "id": 11,
+                "name": "tag11"
+            },
+            {
+                "id": 12,
+                "name": "tag12"
+            },
+            {
+                "id": 13,
+                "name": "tag13"
+            },
+            {
+                "id": 14,
+                "name": "tag14"
+            },
+            {
+                "id": 15,
+                "name": "tag15"
+            },
+            {
+                "id": 16,
+                "name": "tag16"
+            },
+            {
+                "id": 17,
+                "name": "tag17"
+            },
+            {
+                "id": 18,
+                "name": "tag18"
+            },
+            {
+                "id": 19,
+                "name": "tag19"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6399,
+        "name": "Pet with 特殊字符 & émojis 🐕",
+        "photoUrls": [
+            "https://example.com/photo.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9743,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Test Pet 20261201_065404",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9650,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Test Pet 20261201_065405",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2915,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Test Pet 20261201_065406",
+        "photoUrls": [
+            "https://example.com/photo1.jpg",
+            "https://example.com/photo2.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "friendly"
+            },
+            {
+                "id": 2,
+                "name": "trained"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2916,
+        "name": "XML Test Pet",
+        "photoUrls": [
+            "https://example.com/xml_photo.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6004,
+        "category": {
+            "id": 1869,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string",
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 5911,
+                "name": "string"
+            },
+            {
+                "id": 6938,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6814,
+        "name": "12345",
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6816,
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6817,
+        "name": "",
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6818,
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9003,
+        "name": "MissingPhotoUrls",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 722381868,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1199305,
+        "category": {
+            "id": 1,
+            "name": "cats"
+        },
+        "name": "Updated",
+        "photoUrls": [
+            "https://example.com/photo.png"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 8257933,
+        "category": {
+            "id": 1,
+            "name": "cats"
+        },
+        "name": "Updated",
+        "photoUrls": [
+            "https://example.com/photo.png"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 3665318,
+        "category": {
+            "id": 1,
+            "name": "cats"
+        },
+        "name": "Updated",
+        "photoUrls": [
+            "https://example.com/photo.png"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 5444064,
+        "category": {
+            "id": 1,
+            "name": "cats"
+        },
+        "name": "Updated",
+        "photoUrls": [
+            "https://example.com/photo.png"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1245,
+        "category": {
+            "id": 1245,
+            "name": "xyz"
+        },
+        "name": "xyz",
+        "photoUrls": [
+            "test"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 999997,
+        "name": "ExternalNonBddDog",
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1796085319317,
+        "name": "pwp-pet-1796085319317",
+        "photoUrls": [
+            "https://example.com/pet.png"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 7269649537956570,
+        "category": {
+            "id": 0,
+            "name": "Cachorro"
+        },
+        "name": "malu",
+        "photoUrls": [
+            "https://share.google/2cKp9sIyzYgqd5XGZ"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "patasla-ifpb"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 8650336124302493,
+        "category": {
+            "id": 0,
+            "name": "Cachorro"
+        },
+        "name": "kaka",
+        "photoUrls": [
+            "https://premierpet.com.br/wp-content/uploads/2025/04/model-banner-dicasprimeirocachorro-mobile-v1-1024x1024.png"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "patasla-ifpb"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 888001,
+        "name": "mypet",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 504709583,
+        "category": {
+            "id": 1,
+            "name": "dogs"
+        },
+        "name": "Vaguito",
+        "photoUrls": [
+            "https://example.com/foto.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automatizacion"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 779009452,
+        "category": {
+            "id": 1,
+            "name": "dogs"
+        },
+        "name": "Rocky",
+        "photoUrls": [
+            "https://example.com/foto.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automatizacion"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 999998,
+        "name": "ExternalPlaywrightDog",
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 873420087,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1234567,
+        "category": {
+            "id": 2,
+            "name": "dog"
+        },
+        "name": "doggie-yoggie",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 217955944,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 124,
+        "category": {
+            "id": 124,
+            "name": "Test"
+        },
+        "name": "Test1",
+        "photoUrls": [
+            "<string>",
+            "<string>"
+        ],
+        "tags": [
+            {
+                "id": 124,
+                "name": "234"
+            },
+            {
+                "id": 234,
+                "name": "test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 55,
+        "name": "doggie1",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 953138798,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 576093194,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 10001,
+        "category": {
+            "id": 1,
+            "name": "Labrador"
+        },
+        "name": "Durian",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "Durian"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 10002,
+        "category": {
+            "id": 1,
+            "name": "Husky"
+        },
+        "name": "BaoZi",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "BaoZi"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 578868932,
+        "category": {
+            "id": -29245128,
+            "name": "incididunt"
+        },
+        "name": "executing_from_test",
+        "photoUrls": [
+            "dolore Excepteur est",
+            "consequat in labore"
+        ],
+        "tags": [
+            {
+                "id": -55902183,
+                "name": "Lorem laboris nulla"
+            },
+            {
+                "id": 67424482,
+                "name": "incididunt ipsum eiusmod"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 900010,
+        "category": {
+            "id": 2,
+            "name": "Birds"
+        },
+        "name": "kenari",
+        "photoUrls": [
+            "https://example.com/kenari.jpg"
+        ],
+        "tags": [
+            {
+                "id": 2,
+                "name": "pet-test"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 128430152,
+        "category": {
+            "id": 1,
+            "name": "dogs"
+        },
+        "name": "Vaguito",
+        "photoUrls": [
+            "https://example.com/foto.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automatizacion"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 313278441,
+        "category": {
+            "id": 1,
+            "name": "dogs"
+        },
+        "name": "Rocky",
+        "photoUrls": [
+            "https://example.com/foto.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "automatizacion"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 900002,
+        "name": "doggie",
+        "photoUrls": [
+            "https://example.com/dog.jpg"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 395981743,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 492358019,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 908123500,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372016900011620,
+        "category": {
+            "id": -6564867,
+            "name": "Rabit"
+        },
+        "name": "Flaffy",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            {
+                "id": 2285843,
+                "name": "Brown milk colour"
+            },
+            {
+                "id": -48126337,
+                "name": "small"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 120413522,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 369181700,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 376423931,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 408168363,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 884705879,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 406551724,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 620753449,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 397693029,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 775829567,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 415854313,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 947070347,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 915826568,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 828311857,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 963830359,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 603703647,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 2,
+        "category": {
+            "id": 0,
+            "name": "dog"
+        },
+        "name": "James",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 9223372036854775807,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 307481513,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 91001,
+        "name": "petqa02",
+        "photoUrls": [
+            "https://petstore.swagger.io/"
+        ],
+        "tags": [
+            
+        ],
+        "status": "available"
+    },
+    {
+        "id": 336552988,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 3,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "老虎",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 638936630,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 321105158,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 682603091,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 734105296,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 12,
+        "category": {
+            "id": 1,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 6743,
+        "category": {
+            "id": 3737,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string",
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 5471,
+                "name": "string"
+            },
+            {
+                "id": 2111,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 704128813,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 495519694,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 877186796,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 506698517,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 932254,
+        "category": {
+            "id": 890282,
+            "name": "Cat"
+        },
+        "name": "Lola",
+        "photoUrls": [
+            "https://example.com/photos/723fc39f-7e2c-427b-b8a5-60f4e5dea204"
+        ],
+        "tags": [
+            {
+                "id": 244729,
+                "name": "veritatis"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 20260001,
+        "category": {
+            "id": 20260002,
+            "name": "Dog"
+        },
+        "name": "Max",
+        "photoUrls": [
+            "https://www.pet.com",
+            "https://www.petPhoto.com",
+            "https://www.photoOfPet.com"
+        ],
+        "tags": [
+            {
+                "id": 7,
+                "name": "My Dog"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 539550,
+        "category": {
+            "id": 937100,
+            "name": "Dog"
+        },
+        "name": "Duke",
+        "photoUrls": [
+            "https://example.com/photos/3e19d48f-b39d-4306-9068-f745477ea8f7"
+        ],
+        "tags": [
+            {
+                "id": 547252,
+                "name": "velit"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 315964619,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 880649127,
+        "category": {
+            "id": 1132131,
+            "name": "test_category"
+        },
+        "name": "test_pet_for_api_tool",
+        "photoUrls": [
+            "http://example.com/photo.jpg"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "test_tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 372,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "dog",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 693875,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "WorkflowDog-693875",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 12121,
+        "category": {
+            "id": 0,
+            "name": "string"
+        },
+        "name": "TestPetName",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 0,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    },
+    {
+        "id": 1,
+        "category": {
+            "id": 1,
+            "name": "string"
+        },
+        "name": "doggie",
+        "photoUrls": [
+            "string"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "string"
+            }
+        ],
+        "status": "available"
+    }
+]

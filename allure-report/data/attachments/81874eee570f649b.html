@@ -1,0 +1,55 @@
+<div>POST to https://petstore.swagger.io/v2/pet</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;name&quot;: &quot;Buddy&quot;,
+    &quot;tags&quot;: [
+        {
+            &quot;id&quot;: 611984,
+            &quot;name&quot;: &quot;illum&quot;
+        }
+    ],
+    &quot;status&quot;: &quot;available&quot;,
+    &quot;id&quot;: 943836,
+    &quot;category&quot;: {
+        &quot;id&quot;: 914092,
+        &quot;name&quot;: &quot;Cat&quot;
+    },
+    &quot;photoUrls&quot;: [
+        &quot;https://example.com/photos/2ddcdc42-ae2d-485c-b5e7-7de01cb74738&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>Content-Type: application/json</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;https://petstore.swagger.io/v2/pet&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;Content-Type: application/json&#39; -d &#39;{
+    &quot;name&quot;: &quot;Buddy&quot;,
+    &quot;tags&quot;: [
+        {
+            &quot;id&quot;: 611984,
+            &quot;name&quot;: &quot;illum&quot;
+        }
+    ],
+    &quot;status&quot;: &quot;available&quot;,
+    &quot;id&quot;: 943836,
+    &quot;category&quot;: {
+        &quot;id&quot;: 914092,
+        &quot;name&quot;: &quot;Cat&quot;
+    },
+    &quot;photoUrls&quot;: [
+        &quot;https://example.com/photos/2ddcdc42-ae2d-485c-b5e7-7de01cb74738&quot;
+    ]
+}&#39;
+    </div>
+
