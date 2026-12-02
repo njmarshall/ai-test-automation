@@ -67,7 +67,7 @@ jobs:
       # Gate: pom default excludedGroups=live skips group "live" (public HAPI FHIR), see live-fhir-tests.
       - name: Run PetStore API tests
         env:
-          CI:                    "true"   # Selenium runs headless (runner image ships Chrome)
+          CI:                    "true"   # headless if any browser test is ever added back to the gate
           BASE_URL:             ${{ vars.BASE_URL || 'https://petstore.swagger.io/v2' }}
           REQUEST_TIMEOUT_MS:    "10000"
           RESPONSE_TIME_SLA_MS:  "3000"
@@ -157,14 +157,20 @@ jobs:
           path: api/target/surefire-reports/
           retention-days: 14
 
-  # ── SauceDemo E2E UI (non-blocking) ───────────────────────────────────────
-  # SauceDemoSeleniumTests and SauceDemoPlaywrightTests (TestNG group "ui-live")
-  # drive the public https://www.saucedemo.com shop. It is a third-party site,
-  # so the group is excluded from the gate (pom default excludedGroups=live,ui-live)
-  # and runs here with -Dgroups=ui-live -DexcludedGroups=, headless (CI=true).
-  # continue-on-error: an outage on saucedemo.com never fails the build.
-  saucedemo-e2e:
-    name: SauceDemo E2E (Selenium + Playwright)
+  # ── UI E2E (non-blocking) ─────────────────────────────────────────────────
+  # Every browser test is in TestNG group "ui-live" and runs here, never in the gate:
+  #   SauceDemoSeleniumTests, SauceDemoPlaywrightTests  -> https://www.saucedemo.com
+  #   PetStoreSeleniumTests, PetStoreUITests (Playwright) -> https://petstore.swagger.io
+  # Both are third-party sites we do not control, so the group is excluded from
+  # the gate (pom default excludedGroups=live,ui-live) and runs here with
+  # -Dgroups=ui-live -DexcludedGroups=, headless (CI=true).
+  # continue-on-error: an outage or slow page on either site never fails the build.
+  # -DthreadCount=4 starts all four classes at once, so the two Playwright classes
+  # always run at the same time (each on its own thread's PlaywrightFactory). With
+  # the default 3, the fourth class usually takes the thread SauceDemoPlaywrightTests
+  # frees after ~3s, so they would not overlap.
+  ui-e2e:
+    name: UI E2E (non-blocking)
     runs-on: ubuntu-24.04    # pinned, matches build-and-test (ships Chrome)
     needs: shared-unit-tests
     continue-on-error: true
@@ -183,13 +189,13 @@ jobs:
       - name: Build shared module
         run: mvn install -pl shared -am -DskipTests --no-transfer-progress
 
-      - name: Run SauceDemo E2E suite (Selenium Chrome + Playwright Chromium)
+      - name: Run ui-live suite (SauceDemo + PetStore Swagger UI; Selenium Chrome + Playwright Chromium)
         env:
           CI:       "true"   # Selenium headless
           HEADLESS: "true"   # Playwright headless (UIConfig default, set explicitly)
         run: >
           mvn test -pl api -am --no-transfer-progress
-          -Dgroups=ui-live -DexcludedGroups=
+          -Dgroups=ui-live -DexcludedGroups= -DthreadCount=4
 
       # Surefire runs in api/, and UIConfig's screenshot dir is
       # "api/target/screenshots", so PNGs land in api/api/target/screenshots.
@@ -198,7 +204,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: saucedemo-screenshots
+          name: ui-e2e-screenshots
           path: api/**/target/screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
@@ -207,7 +213,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: saucedemo-e2e-results
+          name: ui-e2e-results
           path: api/target/surefire-reports/
           retention-days: 14
 

@@ -20,10 +20,14 @@
              so new classes need no registration.
              Default (CI gate): all tests except groups "live" and "ui-live".
              Live public FHIR:  -Dgroups=live -DexcludedGroups=
-             SauceDemo E2E UI:  -Dgroups=ui-live -DexcludedGroups= [-Dbrowser=firefox]
+             UI E2E (SauceDemo + PetStore Swagger UI): -Dgroups=ui-live -DexcludedGroups= [-Dbrowser=firefox]
              (the empty -DexcludedGroups= clears the default exclusion) -->
         <groups></groups>
         <excludedGroups>live,ui-live</excludedGroups>
+        <!-- Surefire runs this many test classes at a time (parallel=classes).
+             Override with -DthreadCount=N, for example 4 to start all four
+             ui-live classes at once. -->
+        <threadCount>3</threadCount>
     </properties>
 
     <dependencies>
@@ -105,12 +109,13 @@
                            Before, five classes shared one static server on port 8089, so one
                            class's reset() or stop() could wipe another's stubs.
                          - Selenium: DriverFactory keeps the driver in a ThreadLocal.
-                         - Playwright: PlaywrightFactory is static (one browser per JVM), so
-                           at most one Playwright class may run per Surefire run. The gate has
-                           one (PetStoreUITests), ui-live has one (SauceDemoPlaywrightTests).
-                           Make PlaywrightFactory per-thread before adding a second. -->
+                         - Playwright: PlaywrightFactory keeps Playwright, Browser,
+                           BrowserContext and Page in ThreadLocals (Playwright objects are not
+                           thread-safe), so Playwright classes running at the same time
+                           (ui-live: PetStoreUITests, SauceDemoPlaywrightTests) each get
+                           their own browser. -->
                     <parallel>classes</parallel>
-                    <threadCount>3</threadCount>
+                    <threadCount>${threadCount}</threadCount>
                     <!-- Locally generated AI tests (gitignored) must never run in the gate -->
                     <excludes>
                         <exclude>**/aigenerated/**</exclude>

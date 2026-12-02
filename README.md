@@ -1,7 +1,7 @@
 # ai-test-automation
 
 > AI-powered API test automation framework in Java — built to FAANG-grade standards.
-> Three industry capstones · 103 tests (88 CI gate + 15 live FHIR) · 0 failures · CRTP · SOLID · AsyncApiClient
+> Three industry capstones · 103 tests (72 CI gate + 15 live FHIR + 16 PetStore UI) · 0 failures · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
 
@@ -31,21 +31,27 @@ architect-level design patterns used at Google and Meta.
 | **PetStore** | 29 | ✅ Passing | Live Swagger API |
 | **Insurance** | 28 | ✅ Passing | WireMock |
 | **Healthcare FHIR R4** | 30 | ✅ Passing | HAPI FHIR + WireMock |
-| **PetStore UI (Playwright)** | 8 | ✅ Passing | Playwright + Chromium |
-| **PetStore UI (Selenium)** | 8 | ✅ Passing | Selenium WebDriver + Chrome |
+| **PetStore UI (Playwright)** | 8 | ✅ Passing (non-blocking job) | Playwright + Chromium |
+| **PetStore UI (Selenium)** | 8 | ✅ Passing (non-blocking job) | Selenium WebDriver + Chrome |
 | **Total** | **103** | **✅ 0 failures** | | |
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Default CI gate** | all test classes, `excludedGroups=live` (pom default) | 88 | Yes |
+| **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
-| **SauceDemo E2E UI** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests) | 12 | No (`continue-on-error`) |
+| **UI E2E** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests, PetStoreSeleniumTests, PetStoreUITests) | 28 | No (`continue-on-error`) |
 
 **Why live tests are separate:** PatientTests and EncounterTests call the public
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
 against an 8s SLA). Raising the SLA each time hides real regressions, so these
 tests are tagged `@Test(groups = "live")` and run in their own non-blocking CI job.
 The gate stays deterministic. Plan: WireMock for FHIR Patient create (Option C).
+
+**Why UI tests are separate:** every browser test (group `ui-live`) drives a
+third-party page: the PetStore Swagger UI at `petstore.swagger.io` and the
+SauceDemo shop. Their load times and outages are outside our control (the Swagger
+UI tests have timed out waiting for page elements in otherwise green runs), so
+they run in the non-blocking `UI E2E (non-blocking)` job, not the gate.
 
 ---
 
@@ -160,7 +166,7 @@ ai-test-automation/
 git clone https://github.com/njmarshall/ai-test-automation.git
 cd ai-test-automation
 
-# Run the default CI gate (88 tests, live FHIR excluded)
+# Run the default CI gate (72 tests; live FHIR and UI excluded)
 mvn clean test -pl api -am
 
 # Run the live public FHIR suite (15 tests, hapi.fhir.org)
@@ -183,12 +189,13 @@ mvn test -pl api -am -Dtest="com.aitesting.insurance.api.*"
 # Healthcare only
 mvn test -pl api -am -Dtest="com.aitesting.healthcare.api.*"
 
-# UI only, Playwright and Selenium side by side
+# All UI E2E tests (group ui-live, not in the gate):
+# SauceDemo + PetStore Swagger UI, Selenium and Playwright
 # (Selenium is headless when CI=true or HEADLESS=true)
-HEADLESS=true mvn test -pl api -am -Dtest="com.aitesting.petstore.ui.*"
-
-# SauceDemo end-to-end UI suite (group ui-live, not in the gate)
 mvn test -pl api -am -Dgroups=ui-live -DexcludedGroups=
+# PetStore Swagger UI only, Playwright and Selenium side by side
+HEADLESS=true mvn test -pl api -am -Dgroups=ui-live -DexcludedGroups= \
+  -Dtest="com.aitesting.petstore.ui.*"
 # Selenium only, on Firefox (default chrome)
 mvn test -pl api -am -Dgroups=ui-live -DexcludedGroups= \
   -Dtest=SauceDemoSeleniumTests -Dbrowser=firefox
@@ -211,7 +218,7 @@ prices), cart with 2 items, and full checkout (total = item total + tax, then
 "Thank you for your order!"). Each test logs in by itself, so they are independent.
 Every assertion checks one exact value. The classes are in TestNG group `ui-live`,
 which the gate excludes; CI runs them in the non-blocking
-`SauceDemo E2E (Selenium + Playwright)` job.
+`UI E2E (non-blocking)` job.
 
 | | Selenium (`SeleniumBasePage`) | Playwright (`BasePage`) |
 |---|---|---|
@@ -374,12 +381,12 @@ Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<projec
 Every push to `main` or `develop`:
 
 1. Builds the `shared` library
-2. Runs the 88-test gate (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR tests are excluded
+2. Runs the 72-test gate (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR and UI tests are excluded
 3. Generates an Allure HTML report
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days
 6. Runs the 15 live FHIR tests in a separate `live-fhir-tests` job with `continue-on-error: true`, so a slow public server never fails the build
-7. Runs the 12 SauceDemo E2E UI tests (group `ui-live`, headless) in the `SauceDemo E2E (Selenium + Playwright)` job with `continue-on-error: true`, and uploads failure screenshots
+7. Runs the 28 UI E2E tests (group `ui-live`, headless: 12 SauceDemo + 16 PetStore Swagger UI) in the `UI E2E (non-blocking)` job with `continue-on-error: true`, and uploads failure screenshots
 
 Allure report: `https://njmarshall.github.io/ai-test-automation/allure-report/`
 
