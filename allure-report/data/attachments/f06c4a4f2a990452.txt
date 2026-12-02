@@ -1,0 +1,49 @@
+=== GET /pet/findByStatus?status=pending ===
+Status: 200
+Time: 293ms
+Content-Type: application/json
+
+Body:
+[
+    {
+        "id": 6,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "Dog 3",
+        "photoUrls": [
+            "url1",
+            "url2"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "tag3"
+            },
+            {
+                "id": 2,
+                "name": "tag4"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 1076890,
+        "category": {
+            "id": 1,
+            "name": "Dogs"
+        },
+        "name": "UpdatedWorkflowDog-1076890",
+        "photoUrls": [
+            "https://example.com/photo1.jpg"
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "name": "test-tag"
+            }
+        ],
+        "status": "pending"
+    }
+]

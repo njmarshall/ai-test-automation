@@ -1,0 +1,14 @@
+=== GET /store/order/889218 ===
+Status: 200
+Time: 316ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 889218,
+    "petId": 443716,
+    "quantity": 2,
+    "shipDate": "2025-01-01T00:00:00.000+0000",
+    "status": "placed",
+    "complete": false
+}

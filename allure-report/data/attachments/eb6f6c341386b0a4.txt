@@ -1,0 +1,12 @@
+=== GET /store/inventory ===
+Status: 200
+Time: 317ms
+Content-Type: application/json
+
+Body:
+{
+    "sold": 3,
+    "string": 119,
+    "pending": 2,
+    "available": 175
+}
