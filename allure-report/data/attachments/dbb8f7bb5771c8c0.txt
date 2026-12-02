@@ -1,0 +1,27 @@
+=== GET /store/inventory ===
+Status: 200
+Time: 317ms
+Content-Type: application/json
+
+Body:
+{
+    "banana": 1,
+    "sold": 468,
+    "á": 1,
+    "string": 63,
+    "ó§b򰮳}tûÇ": 1,
+    "unavailable": 1,
+    "Busy": 1,
+    "pending": 105,
+    "available": 320,
+    "": 1,
+    "¢¦": 1,
+    "򮑖%>/ löo": 1,
+    "0񭈕S񏰛󌡃": 2,
+    "AVAILABLE": 1,
+    "invalid_status": 3,
+    "avaliable": 1,
+    "12345": 1,
+    "·񸆱񎇑": 1,
+    "__not_in_enum__": 1
+}
