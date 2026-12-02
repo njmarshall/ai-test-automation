@@ -3,6 +3,7 @@ package com.aitesting.saucedemo.playwright.pages;
 import com.aitesting.ui.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.LoadState;
 
 import java.util.List;
 
@@ -14,6 +15,19 @@ abstract class SaucePlaywrightPage extends BasePage {
 
     SaucePlaywrightPage(Page page) {
         super(page);
+    }
+
+    /**
+     * Navigates and waits for the load event, not network idle. Since
+     * 2026-12-01 saucedemo.com never reaches Playwright's network-idle state,
+     * so BasePage.navigate's NETWORKIDLE wait times out (10s) on every page.
+     * Readiness comes from the explicit element waits each page does next
+     * (for example LoginPage.open waits for the username field).
+     */
+    @Override
+    protected void navigate(String url) {
+        page.navigate(url);
+        page.waitForLoadState(LoadState.LOAD);
     }
 
     /** CSS selector for the site's data-test attribute. */
