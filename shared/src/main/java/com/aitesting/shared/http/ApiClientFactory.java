@@ -37,8 +37,9 @@ import org.slf4j.LoggerFactory;
  *   // PetStore tests — primary API:
  *   private ApiClient api = ApiClientFactory.forPrimaryApi();
  *
- *   // insurance tests — WireMock mock server:
- *   private ApiClient api = ApiClientFactory.forWireMock();
+ *   // insurance tests — the test class's own WireMock server:
+ *   wireMock = WireMockHelper.startFor(getClass());
+ *   api = ApiClientFactory.forWireMock(wireMock.port());
  *
  *   // Staging environment:
  *   private ApiClient api = ApiClientFactory.forUrl(
@@ -89,16 +90,22 @@ public final class ApiClientFactory {
     }
 
     /**
-     * Creates a client pointing at the local WireMock mock server.
-     * Always uses http://localhost:8089.
+     * Creates a client pointing at a local WireMock server on the given port.
      *
      * Use for: insurance, Healthcare, Payment tests that need
      * a mock server because no public API exists.
      *
-     * Call WireMockHelper.start() in @BeforeClass before using this.
+     * Each WireMock test class starts its own server on a free port
+     * (WireMockHelper.startFor(getClass()) in @BeforeClass) and passes
+     * that server's port here, so classes running in parallel never share
+     * a server. There is deliberately no no-arg forWireMock(): the old one
+     * hard-coded port 8089, which only worked while all WireMock classes
+     * shared one static server.
+     *
+     * @param port the port of the test class's own WireMock server
      */
-    public static ApiClient forWireMock() {
-        String url = "http://localhost:8089";
+    public static ApiClient forWireMock(int port) {
+        String url = "http://localhost:" + port;
         log.debug("Creating ApiClient for WireMock: {}", url);
         return new ApiClient(url);
     }

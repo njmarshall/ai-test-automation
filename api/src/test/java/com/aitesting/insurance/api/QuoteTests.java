@@ -12,15 +12,10 @@ import org.testng.annotations.*;
 /**
  * QuoteTests — insurance /quotes endpoint test suite.
  *
- * Uses WireMock to simulate the insurance Quote API.
- *
- * NOTE: ApiClient is intentionally NOT used here because ApiClient
- * initialises BASE_URL once at JVM startup (static block). WireMock
- * runs on a different port (8089) requiring its own RequestSpecification.
- *
- * Future refactor: ApiClientFactory (SOLID — Interface Segregation)
- * will eliminate this wireMockSpec duplication across insurance tests.
- * See Wiki: Alternative-Design-Patterns.md
+ * Uses WireMock to simulate the insurance Quote API. The class starts its
+ * own WireMock server on a free port (WireMockHelper.startFor) and talks
+ * to it through ApiClientFactory.forWireMock(port), so it can run in
+ * parallel with the other WireMock classes.
  *
  * Test coverage:
  *   POST /quotes — standard applicant (200 approved)
@@ -121,12 +116,13 @@ public class QuoteTests {
         """;
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
+    private WireMockHelper wireMock;
     private ApiClient api;
 
     @BeforeClass(alwaysRun = true)
     public void suiteSetup() {
-        WireMockHelper.start();
-        api = ApiClientFactory.forWireMock();
+        wireMock = WireMockHelper.startFor(getClass());
+        api = ApiClientFactory.forWireMock(wireMock.port());
 
         AllureHelper.description(
             "insurance Quote API — standard, boundary, and " +
@@ -136,12 +132,12 @@ public class QuoteTests {
 
     @AfterClass(alwaysRun = true)
     public void suiteTeardown() {
-        WireMockHelper.stop();
+        if (wireMock != null) wireMock.stop();
     }
 
     @BeforeMethod(alwaysRun = true)
     public void resetStubs() {
-        WireMockHelper.reset();
+        wireMock.reset();
     }
 
     // ── POST /quotes — happy paths ────────────────────────────────────────────
@@ -151,7 +147,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("Standard low-risk applicant should receive approved quote with positive premium.")
     public void createQuote_standardApplicant_approved() {
-        WireMockHelper.stubPost("/quotes", 200, QUOTE_APPROVED);
+        wireMock.stubPost("/quotes", 200, QUOTE_APPROVED);
 
         AllureHelper.parameter("Coverage Type", "comprehensive");
         AllureHelper.parameter("Deductible", 500);
@@ -172,11 +168,11 @@ public class QuoteTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Teen driver (age 18) should receive higher premium than standard applicant.")
     public void createQuote_teenDriver_higherPremium() {
-        WireMockHelper.stubPost("/quotes", 200, QUOTE_APPROVED);
+        wireMock.stubPost("/quotes", 200, QUOTE_APPROVED);
         Response standardResp = api.post("/quotes", InsuranceTestDataFactory.standardQuoteRequest());
 
-        WireMockHelper.reset();
-        WireMockHelper.stubPost("/quotes", 200, QUOTE_TEEN);
+        wireMock.reset();
+        wireMock.stubPost("/quotes", 200, QUOTE_TEEN);
         Response teenResp = api.post("/quotes", InsuranceTestDataFactory.teenDriverQuoteRequest());
 
         AllureHelper.attachResponse("POST /quotes (standard)", standardResp);
@@ -205,7 +201,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("High-risk applicant (3 accidents) should receive referred or declined status.")
     public void createQuote_highRisk_referredOrDeclined() {
-        WireMockHelper.stubPost("/quotes", 200, QUOTE_HIGH_RISK);
+        wireMock.stubPost("/quotes", 200, QUOTE_HIGH_RISK);
 
         Response response = api.post("/quotes", InsuranceTestDataFactory.highRiskQuoteRequest());
         AllureHelper.attachResponse("POST /quotes (high risk)", response);
@@ -236,7 +232,7 @@ public class QuoteTests {
             }
             """.formatted(deductible, deductible);
 
-        WireMockHelper.stubPost("/quotes", 200, body);
+        wireMock.stubPost("/quotes", 200, body);
         AllureHelper.parameter("Deductible", deductible);
 
         Response response = api.post("/quotes", InsuranceTestDataFactory.createQuote()
@@ -261,7 +257,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("POST /quotes with null applicant should return 400.")
     public void createQuote_missingApplicant_returns400() {
-        WireMockHelper.stubPost("/quotes", 400, BAD_REQUEST);
+        wireMock.stubPost("/quotes", 400, BAD_REQUEST);
 
         Response response = api.post("/quotes", InsuranceTestDataFactory.missingApplicantQuoteRequest());
         AllureHelper.attachResponse("POST /quotes (missing applicant)", response);
@@ -276,7 +272,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("POST /quotes with invalid coverage type should return 400.")
     public void createQuote_invalidCoverage_returns400() {
-        WireMockHelper.stubPost("/quotes", 400, INVALID_COVERAGE);
+        wireMock.stubPost("/quotes", 400, INVALID_COVERAGE);
 
         Response response = api.post("/quotes", InsuranceTestDataFactory.invalidCoverageQuoteRequest());
         AllureHelper.attachResponse("POST /quotes (invalid coverage)", response);
@@ -291,7 +287,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("POST /quotes with driver age below 16 should return 422.")
     public void createQuote_underageDriver_returns422() {
-        WireMockHelper.stubPost("/quotes", 422, UNDERAGE);
+        wireMock.stubPost("/quotes", 422, UNDERAGE);
         AllureHelper.parameter("Driver Age", "15");
 
         Response response = api.post("/quotes", InsuranceTestDataFactory.createQuote()
@@ -311,7 +307,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("GET /quotes/{id} for existing quote should return 200 with full details.")
     public void getQuoteById_found_returns200() {
-        WireMockHelper.stubGet("/quotes/" + QUOTE_ID, 200, QUOTE_FOUND);
+        wireMock.stubGet("/quotes/" + QUOTE_ID, 200, QUOTE_FOUND);
         AllureHelper.parameter("Quote ID", QUOTE_ID);
 
         Response response = api.get("/quotes/" + QUOTE_ID);
@@ -329,7 +325,7 @@ public class QuoteTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /quotes/{id} for non-existent quote should return 404.")
     public void getQuoteById_notFound_returns404() {
-        WireMockHelper.stubGet("/quotes/" + GHOST_ID, 404, NOT_FOUND);
+        wireMock.stubGet("/quotes/" + GHOST_ID, 404, NOT_FOUND);
         AllureHelper.parameter("Ghost Quote ID", GHOST_ID);
 
         Response response = api.get("/quotes/" + GHOST_ID);

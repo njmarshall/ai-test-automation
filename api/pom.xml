@@ -97,12 +97,20 @@
                 <configuration>
                     <groups>${groups}</groups>
                     <excludedGroups>${excludedGroups}</excludedGroups>
-                    <!-- No <parallel>: classes run one at a time, which is what the old
-                         testng.xml did in practice (parallel="classes" only parallelises
-                         classes inside one <test>, and each class had its own <test>).
-                         Do not enable parallel classes until WireMockHelper is thread-safe:
-                         five classes share one static server on port 8089, and each calls
-                         reset() in @BeforeMethod and stop() in @AfterClass. -->
+                    <!-- Test classes run 3 at a time; methods inside a class stay on one
+                         thread, in order. Safe now because nothing is shared between classes:
+                         - WireMock: each class starts its own WireMockHelper on a free port
+                           in @BeforeClass, stubs through that server (server.stubFor, not the
+                           static WireMock client), and only resets/stops its own server.
+                           Before, five classes shared one static server on port 8089, so one
+                           class's reset() or stop() could wipe another's stubs.
+                         - Selenium: DriverFactory keeps the driver in a ThreadLocal.
+                         - Playwright: PlaywrightFactory is static (one browser per JVM), so
+                           at most one Playwright class may run per Surefire run. The gate has
+                           one (PetStoreUITests), ui-live has one (SauceDemoPlaywrightTests).
+                           Make PlaywrightFactory per-thread before adding a second. -->
+                    <parallel>classes</parallel>
+                    <threadCount>3</threadCount>
                     <!-- Locally generated AI tests (gitignored) must never run in the gate -->
                     <excludes>
                         <exclude>**/aigenerated/**</exclude>

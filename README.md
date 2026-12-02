@@ -60,7 +60,7 @@ ai-test-automation/
 │       │   └── BaseConfig.java          # Typed constants (URLs, timeouts, keys)
 │       ├── http/
 │       │   ├── ApiClient.java           # RestAssured wrapper — instantiable
-│       │   ├── ApiClientFactory.java    # SOLID ISP — forPrimaryApi(), forWireMock(), forFhirApi()
+│       │   ├── ApiClientFactory.java    # SOLID ISP — forPrimaryApi(), forWireMock(port), forFhirApi()
 │       │   ├── AsyncApiClient.java      # Async polling — pollUntil, pollUntilTerminal, pollWithBackoff
 │       │   └── AuthHelper.java          # Bearer / API key / Basic auth
 │       ├── assertions/
@@ -306,8 +306,9 @@ use a client configured for another server.
 // PetStore — primary API
 ApiClient api = ApiClientFactory.forPrimaryApi();
 
-// Insurance / Healthcare claims — WireMock mock server
-ApiClient api = ApiClientFactory.forWireMock();
+// Insurance / Healthcare claims — the class's own WireMock server (free port)
+WireMockHelper wireMock = WireMockHelper.startFor(getClass());
+ApiClient api = ApiClientFactory.forWireMock(wireMock.port());
 
 // Healthcare Patient / Encounter — real FHIR server
 ApiClient api = ApiClientFactory.forFhirApi();
@@ -373,7 +374,7 @@ Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<projec
 Every push to `main` or `develop`:
 
 1. Builds the `shared` library
-2. Runs the 88-test gate (classes one at a time); live FHIR tests are excluded
+2. Runs the 88-test gate (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR tests are excluded
 3. Generates an Allure HTML report
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days

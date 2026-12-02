@@ -29,7 +29,8 @@ import org.testng.annotations.*;
 @Feature("Claim Resource")
 public class ClaimTests {
 
-    private static ApiClient api;
+    private WireMockHelper wireMock;
+    private ApiClient api;
 
     private static final String PATIENT_ID = "TEST-12345678";
     private static final String CLAIM_ID   = "TEST-CLM-00000001";
@@ -101,8 +102,8 @@ public class ClaimTests {
 
     @BeforeClass(alwaysRun = true)
     public void suiteSetup() {
-        WireMockHelper.start();
-        api = ApiClientFactory.forWireMock();
+        wireMock = WireMockHelper.startFor(getClass());
+        api = ApiClientFactory.forWireMock(wireMock.port());
         AllureHelper.description(
             "FHIR R4 Claim resource — insurance billing submissions. " +
             "Uses WireMock for complex billing rule simulation."
@@ -111,12 +112,12 @@ public class ClaimTests {
 
     @AfterClass(alwaysRun = true)
     public void suiteTeardown() {
-        WireMockHelper.stop();
+        if (wireMock != null) wireMock.stop();
     }
 
     @BeforeMethod(alwaysRun = true)
     public void resetStubs() {
-        WireMockHelper.reset();
+        wireMock.reset();
     }
 
     // ── POST /Claim ───────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("POST /Claim with valid professional claim should return 201.")
     public void submitClaim_professional_returns201() {
-        WireMockHelper.stubPost("/Claim", 201, CLAIM_CREATED);
+        wireMock.stubPost("/Claim", 201, CLAIM_CREATED);
 
         Claim claim = FhirTestDataFactory.professionalClaim(PATIENT_ID);
         AllureHelper.parameter("Patient ID", PATIENT_ID);
@@ -151,7 +152,7 @@ public class ClaimTests {
     public void submitClaim_institutional_returns201() {
         String institutionalBody = CLAIM_CREATED
             .replace("\"professional\"", "\"institutional\"");
-        WireMockHelper.stubPost("/Claim", 201, institutionalBody);
+        wireMock.stubPost("/Claim", 201, institutionalBody);
 
         Claim claim = FhirTestDataFactory.professionalClaim(PATIENT_ID);
         AllureHelper.parameter("Claim Type", "institutional");
@@ -172,7 +173,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("POST /Claim with invalid ICD-10 code should return 422.")
     public void submitClaim_invalidDiagnosisCode_returns422() {
-        WireMockHelper.stubPost("/Claim", 422, INVALID_CODE);
+        wireMock.stubPost("/Claim", 422, INVALID_CODE);
 
         Claim claim = FhirTestDataFactory.professionalClaim(PATIENT_ID);
         // Override with invalid code
@@ -195,7 +196,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("POST /Claim without patient reference should return 400.")
     public void submitClaim_missingPatient_returns400() {
-        WireMockHelper.stubPost("/Claim", 400, BAD_REQUEST);
+        wireMock.stubPost("/Claim", 400, BAD_REQUEST);
 
         Claim claim = FhirTestDataFactory.professionalClaim(PATIENT_ID);
         claim.setPatient(null);  // remove required patient reference
@@ -215,7 +216,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("GET /Claim/{id} for existing claim should return 200 with full details.")
     public void getClaim_found_returns200() {
-        WireMockHelper.stubGet("/Claim/" + CLAIM_ID, 200, CLAIM_FOUND);
+        wireMock.stubGet("/Claim/" + CLAIM_ID, 200, CLAIM_FOUND);
         AllureHelper.parameter("Claim ID", CLAIM_ID);
 
         Response response = api.get("/Claim/" + CLAIM_ID);
@@ -233,7 +234,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /Claim/{id} for non-existent claim should return 404.")
     public void getClaim_notFound_returns404() {
-        WireMockHelper.stubGet("/Claim/" + GHOST_ID, 404, NOT_FOUND);
+        wireMock.stubGet("/Claim/" + GHOST_ID, 404, NOT_FOUND);
         AllureHelper.parameter("Ghost Claim ID", GHOST_ID);
 
         Response response = api.get("/Claim/" + GHOST_ID);
@@ -251,7 +252,7 @@ public class ClaimTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /ClaimResponse/{id} returns adjudication result with payment amount.")
     public void getClaimResponse_adjudicated_returns200() {
-        WireMockHelper.stubGet("/ClaimResponse/TEST-CR-00000001",
+        wireMock.stubGet("/ClaimResponse/TEST-CR-00000001",
             200, CLAIM_RESPONSE);
 
         Response response = api.get("/ClaimResponse/TEST-CR-00000001");

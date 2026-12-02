@@ -114,11 +114,12 @@ public class ClaimsTests {
         """;
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
-    private static ApiClient api;
+    private WireMockHelper wireMock;
+    private ApiClient api;
     @BeforeClass(alwaysRun = true)
     public void suiteSetup() {
-        WireMockHelper.start();
-        api = ApiClientFactory.forWireMock();
+        wireMock = WireMockHelper.startFor(getClass());
+        api = ApiClientFactory.forWireMock(wireMock.port());
 
         AllureHelper.description(
                 "insurance Claims API — FNOL, status tracking, " +
@@ -128,13 +129,13 @@ public class ClaimsTests {
 
     @AfterClass(alwaysRun = true)
     public void suiteTeardown() {
-        WireMockHelper.stop();
+        if (wireMock != null) wireMock.stop();
         System.clearProperty("BASE_URL");
     }
 
     @BeforeMethod(alwaysRun = true)
     public void resetStubs() {
-        WireMockHelper.reset();
+        wireMock.reset();
     }
 
     // ── POST /claims ──────────────────────────────────────────────────────────
@@ -144,7 +145,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("POST /claims with valid FNOL payload should return 201 with claim ID.")
     public void fileClaim_validFnol_returns201() {
-        WireMockHelper.stubPost("/claims", 201, CLAIM_CREATED);
+        wireMock.stubPost("/claims", 201, CLAIM_CREATED);
 
         Map<String, Object> payload = Map.of(
             "policyId",     POLICY_ID,
@@ -171,7 +172,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("POST /claims missing policyId should return 400.")
     public void fileClaim_missingPolicyId_returns400() {
-        WireMockHelper.stubPost("/claims", 400, BAD_REQUEST);
+        wireMock.stubPost("/claims", 400, BAD_REQUEST);
 
         Map<String, Object> payload = Map.of(
             "incidentDate", "2025-03-20",
@@ -192,7 +193,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("POST /claims with non-existent policy ID should return 404.")
     public void fileClaim_invalidPolicyId_returns404() {
-        WireMockHelper.stubPost("/claims", 404, POLICY_NOT_FOUND);
+        wireMock.stubPost("/claims", 404, POLICY_NOT_FOUND);
 
         Map<String, Object> payload = Map.of(
             "policyId",     "POL-DOES-NOT-EXIST",
@@ -217,7 +218,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("GET /claims/{id} for existing claim should return 200 with full details.")
     public void getClaimById_found_returns200() {
-        WireMockHelper.stubGet("/claims/" + CLAIM_ID, 200, CLAIM_FOUND);
+        wireMock.stubGet("/claims/" + CLAIM_ID, 200, CLAIM_FOUND);
         AllureHelper.parameter("Claim ID", CLAIM_ID);
 
         Response response = api.get("/claims/" + CLAIM_ID);
@@ -236,7 +237,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /claims/{id} for non-existent claim should return 404.")
     public void getClaimById_notFound_returns404() {
-        WireMockHelper.stubGet("/claims/" + GHOST_ID, 404, NOT_FOUND);
+        wireMock.stubGet("/claims/" + GHOST_ID, 404, NOT_FOUND);
         AllureHelper.parameter("Ghost Claim ID", GHOST_ID);
 
         Response response = api.get("/claims/" + GHOST_ID);
@@ -256,7 +257,7 @@ public class ClaimsTests {
                  "from investigating → approved. Tests polling pattern.")
     public void claimAdjudication_pollUntilApproved() {
         // Stub: 2 processing responses then final approved
-        WireMockHelper.stubPolling(
+        wireMock.stubPolling(
             "/claims/" + CLAIM_ID,
             CLAIM_PROCESSING,
             CLAIM_APPROVED,
@@ -286,7 +287,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("PATCH /claims/{id}/close for open claim should return 200.")
     public void closeClaim_openClaim_returns200() {
-        WireMockHelper.stubPatch("/claims/" + CLAIM_ID + "/close",
+        wireMock.stubPatch("/claims/" + CLAIM_ID + "/close",
             200, CLAIM_CLOSED);
         AllureHelper.parameter("Claim ID", CLAIM_ID);
 
@@ -304,7 +305,7 @@ public class ClaimsTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("PATCH /claims/{id}/close for already-closed claim should return 409 Conflict.")
     public void closeClaim_alreadyClosed_returns409() {
-        WireMockHelper.stubPatch("/claims/" + CLAIM_ID + "/close",
+        wireMock.stubPatch("/claims/" + CLAIM_ID + "/close",
             409, CONFLICT);
         AllureHelper.parameter("Claim ID", CLAIM_ID);
 

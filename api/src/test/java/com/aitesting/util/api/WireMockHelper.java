@@ -1,7 +1,6 @@
 package com.aitesting.util.api;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
 /**
- * WireMockHelper — test utility for mock server lifecycle and stubbing.
+ * WireMockHelper — one WireMock server per test class, on a free port.
  *
  * ═══════════════════════════════════════════════════════════════════════
  * LOCATION: api/src/test/java — NOT shared/
@@ -23,138 +22,142 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
  *   → api/pom.xml holds the WireMock dependency (test scope)
  *
  * ═══════════════════════════════════════════════════════════════════════
- * PURPOSE
+ * WHY ONE INSTANCE PER CLASS (safe for parallel classes)
  * ═══════════════════════════════════════════════════════════════════════
  *
- * Industry APIs (insurance, Healthcare, Payment) are not publicly
- * available like PetStore. WireMock provides a local HTTP server that
- * simulates real API responses, enabling:
+ * This used to be one static server on fixed port 8089, shared by all five
+ * WireMock test classes. Each class called reset() in @BeforeMethod and
+ * stop() in @AfterClass, so two classes running at the same time could
+ * wipe or stop each other's stubs. Stubs also went through the static
+ * WireMock client (WireMock.stubFor / configureFor), which is one global
+ * client for the whole JVM.
  *
- *   → Tests that run without a real API server
- *   → Deterministic responses (no flakiness)
- *   → Testing error scenarios (500s, timeouts, 404s)
- *   → Testing async patterns (polling, webhooks)
- *   → Industry-standard contract testing approach
+ * Now each test class owns its own instance:
+ *   → its own WireMockServer on a dynamic free port (no fixed port, no
+ *     "Failed to bind" when classes overlap)
+ *   → stubs go through that server (server.stubFor), never the static client
+ *   → reset() and stop() only touch that class's server
  *
  * ═══════════════════════════════════════════════════════════════════════
  * USAGE
  * ═══════════════════════════════════════════════════════════════════════
  *
- *   // In @BeforeClass:
- *   WireMockHelper.start();
+ *   private WireMockHelper wireMock;
+ *   private ApiClient api;
  *
- *   // Stub responses:
- *   WireMockHelper.stubPost("/quotes", 200, responseBody);
- *   WireMockHelper.stubGet("/quotes/QT-123", 200, quoteJson);
- *   WireMockHelper.stubGet("/quotes/MISSING", 404, errorJson);
+ *   @BeforeClass
+ *   public void setUp() {
+ *       wireMock = WireMockHelper.startFor(getClass());
+ *       api = ApiClientFactory.forWireMock(wireMock.port());
+ *   }
  *
- *   // Reset between tests:
- *   WireMockHelper.reset();
+ *   @BeforeMethod
+ *   public void resetStubs() { wireMock.reset(); }
  *
- *   // In @AfterClass:
- *   WireMockHelper.stop();
+ *   @AfterClass
+ *   public void tearDown() { if (wireMock != null) wireMock.stop(); }
+ *
+ *   // In a test:
+ *   wireMock.stubPost("/quotes", 200, responseBody);
+ *   wireMock.stubGet("/quotes/MISSING", 404, errorJson);
  */
 public final class WireMockHelper {
 
     private static final Logger log =
         LoggerFactory.getLogger(WireMockHelper.class);
 
-    /** Default port — matches BASE_URL in insurance.properties */
-    public static final int PORT = 8089;
+    private final WireMockServer server;
+    private final String owner;
 
-    /** Base URL — point ApiClient here for WireMock tests */
-    public static final String BASE_URL =
-        "http://localhost:" + PORT;
-
-    private static WireMockServer server;
+    private WireMockHelper(String owner) {
+        this.owner = owner;
+        this.server = new WireMockServer(
+            WireMockConfiguration.wireMockConfig()
+                .dynamicPort()
+                .notifier(new WireMockSlf4jNotifier())
+        );
+    }
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     /**
-     * Starts the WireMock server on the configured port.
-     * Call from @BeforeClass in test suites that need a mock API.
+     * Creates and starts a new WireMock server on a free port for one test
+     * class. Call from @BeforeClass and keep the returned instance in the
+     * test class.
+     *
+     * @param testClass the owning test class (used in log lines only)
      */
-    public static void start() {
-        if (server != null && server.isRunning()) {
-            log.debug("WireMock already running on port {}", PORT);
-            return;
-        }
-        server = new WireMockServer(
-            WireMockConfiguration.wireMockConfig()
-                .port(PORT)
-                .notifier(new WireMockSlf4jNotifier())
-        );
-        server.start();
-        WireMock.configureFor("localhost", PORT);
-        log.info("WireMock server started on port {}", PORT);
+    public static WireMockHelper startFor(Class<?> testClass) {
+        WireMockHelper helper = new WireMockHelper(testClass.getSimpleName());
+        helper.server.start();
+        log.info("WireMock server started on port {} for {}",
+            helper.port(), helper.owner);
+        return helper;
     }
 
-    /**
-     * Stops the WireMock server.
-     * Call from @AfterClass.
-     */
-    public static void stop() {
-        if (server != null && server.isRunning()) {
+    /** Stops this server. Call from @AfterClass. */
+    public void stop() {
+        if (server.isRunning()) {
+            int port = server.port();
             server.stop();
-            log.info("WireMock server stopped");
+            log.info("WireMock server on port {} for {} stopped", port, owner);
         }
     }
 
     /**
-     * Resets all stubs and request history.
+     * Resets all stubs, scenarios and request history on this server only.
      * Call from @BeforeMethod to ensure clean state per test.
      */
-    public static void reset() {
-        if (server != null && server.isRunning()) {
+    public void reset() {
+        if (server.isRunning()) {
             server.resetAll();
-            log.debug("WireMock stubs reset");
+            log.debug("WireMock stubs reset for {}", owner);
         }
     }
 
-    // ── Stubbing helpers ──────────────────────────────────────────────────────
+    /** The port this server listens on (chosen by the OS at start). */
+    public int port() {
+        return server.port();
+    }
+
+    /** Base URL of this server, e.g. http://localhost:54321 */
+    public String baseUrl() {
+        return server.baseUrl();
+    }
+
+    /** Returns true if this server is running. */
+    public boolean isRunning() {
+        return server.isRunning();
+    }
+
+    // ── Stubbing helpers (all go through this instance's server) ──────────────
 
     /** Stub a POST endpoint. */
-    public static void stubPost(
-            String path, int statusCode, String responseBody) {
-        stubFor(post(urlEqualTo(path))
-            .willReturn(aResponse()
-                .withStatus(statusCode)
-                .withHeader("Content-Type", "application/json")
-                .withBody(responseBody)));
-        log.debug("Stubbed POST {} → {}", path, statusCode);
+    public void stubPost(String path, int statusCode, String responseBody) {
+        server.stubFor(post(urlEqualTo(path))
+            .willReturn(jsonResponseOf(statusCode, responseBody)));
+        log.debug("Stubbed POST {} → {} ({})", path, statusCode, owner);
     }
 
     /** Stub a GET endpoint. */
-    public static void stubGet(
-            String path, int statusCode, String responseBody) {
-        stubFor(get(urlEqualTo(path))
-            .willReturn(aResponse()
-                .withStatus(statusCode)
-                .withHeader("Content-Type", "application/json")
-                .withBody(responseBody)));
-        log.debug("Stubbed GET {} → {}", path, statusCode);
+    public void stubGet(String path, int statusCode, String responseBody) {
+        server.stubFor(get(urlEqualTo(path))
+            .willReturn(jsonResponseOf(statusCode, responseBody)));
+        log.debug("Stubbed GET {} → {} ({})", path, statusCode, owner);
     }
 
     /** Stub a PATCH endpoint. */
-    public static void stubPatch(
-            String path, int statusCode, String responseBody) {
-        stubFor(patch(urlEqualTo(path))
-            .willReturn(aResponse()
-                .withStatus(statusCode)
-                .withHeader("Content-Type", "application/json")
-                .withBody(responseBody)));
-        log.debug("Stubbed PATCH {} → {}", path, statusCode);
+    public void stubPatch(String path, int statusCode, String responseBody) {
+        server.stubFor(patch(urlEqualTo(path))
+            .willReturn(jsonResponseOf(statusCode, responseBody)));
+        log.debug("Stubbed PATCH {} → {} ({})", path, statusCode, owner);
     }
 
     /** Stub a DELETE endpoint. */
-    public static void stubDelete(
-            String path, int statusCode, String responseBody) {
-        stubFor(delete(urlEqualTo(path))
-            .willReturn(aResponse()
-                .withStatus(statusCode)
-                .withHeader("Content-Type", "application/json")
-                .withBody(responseBody)));
-        log.debug("Stubbed DELETE {} → {}", path, statusCode);
+    public void stubDelete(String path, int statusCode, String responseBody) {
+        server.stubFor(delete(urlEqualTo(path))
+            .willReturn(jsonResponseOf(statusCode, responseBody)));
+        log.debug("Stubbed DELETE {} → {} ({})", path, statusCode, owner);
     }
 
     /**
@@ -166,53 +169,46 @@ public final class WireMockHelper {
      * @param finalBody       JSON body when complete
      * @param processingCount number of processing responses before final
      */
-    public static void stubPolling(
+    public void stubPolling(
             String path,
             String processingBody,
             String finalBody,
             int processingCount) {
 
         for (int i = 0; i < processingCount; i++) {
-            stubFor(get(urlEqualTo(path))
+            server.stubFor(get(urlEqualTo(path))
                 .inScenario("polling-" + path)
                 .whenScenarioStateIs(i == 0 ? "Started" : "poll-" + i)
-                .willReturn(aResponse()
-                    .withStatus(200)
-                    .withHeader("Content-Type", "application/json")
-                    .withBody(processingBody))
+                .willReturn(jsonResponseOf(200, processingBody))
                 .willSetStateTo(i == processingCount - 1
                     ? "complete" : "poll-" + (i + 1)));
         }
 
-        stubFor(get(urlEqualTo(path))
+        server.stubFor(get(urlEqualTo(path))
             .inScenario("polling-" + path)
             .whenScenarioStateIs("complete")
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody(finalBody)));
+            .willReturn(jsonResponseOf(200, finalBody)));
 
-        log.debug("Stubbed polling for {} ({} steps)", path, processingCount);
+        log.debug("Stubbed polling for {} ({} steps, {})",
+            path, processingCount, owner);
     }
 
-    /**
-     * Stub a slow response to test timeout handling.
-     */
-    public static void stubWithDelay(
+    /** Stub a slow GET response to test timeout handling. */
+    public void stubWithDelay(
             String path, int statusCode,
             String responseBody, int delayMs) {
-        stubFor(get(urlEqualTo(path))
-            .willReturn(aResponse()
-                .withStatus(statusCode)
-                .withHeader("Content-Type", "application/json")
-                .withBody(responseBody)
+        server.stubFor(get(urlEqualTo(path))
+            .willReturn(jsonResponseOf(statusCode, responseBody)
                 .withFixedDelay(delayMs)));
-        log.debug("Stubbed slow GET {} → {}ms delay", path, delayMs);
+        log.debug("Stubbed slow GET {} → {}ms delay ({})", path, delayMs, owner);
     }
 
-    /** Returns true if WireMock server is running. */
-    public static boolean isRunning() {
-        return server != null && server.isRunning();
+    private static com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder
+            jsonResponseOf(int statusCode, String body) {
+        return aResponse()
+            .withStatus(statusCode)
+            .withHeader("Content-Type", "application/json")
+            .withBody(body);
     }
 
     // ── SLF4J notifier ────────────────────────────────────────────────────────
@@ -233,6 +229,4 @@ public final class WireMockHelper {
             wmLog.error(message, t);
         }
     }
-
-    private WireMockHelper() {}
 }

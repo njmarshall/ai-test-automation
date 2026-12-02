@@ -40,7 +40,8 @@ import java.util.List;
 @Feature("Prior Authorization — Async")
 public class PriorAuthTests {
 
-    private static ApiClient api;
+    private WireMockHelper wireMock;
+    private ApiClient api;
 
     private static final String PATIENT_ID = "TEST-12345678";
     private static final String PA_ID      = "TEST-PA-00000001";
@@ -122,8 +123,8 @@ public class PriorAuthTests {
 
     @BeforeClass(alwaysRun = true)
     public void suiteSetup() {
-        WireMockHelper.start();
-        api = ApiClientFactory.forWireMock();
+        wireMock = WireMockHelper.startFor(getClass());
+        api = ApiClientFactory.forWireMock(wireMock.port());
         AllureHelper.description(
             "FHIR R4 Prior Authorization — async polling pattern. " +
             "Simulates real payer review workflows using WireMock scenarios."
@@ -132,12 +133,12 @@ public class PriorAuthTests {
 
     @AfterClass(alwaysRun = true)
     public void suiteTeardown() {
-        WireMockHelper.stop();
+        if (wireMock != null) wireMock.stop();
     }
 
     @BeforeMethod(alwaysRun = true)
     public void resetStubs() {
-        WireMockHelper.reset();
+        wireMock.reset();
     }
 
     // ── POST /Claim (prior auth) ──────────────────────────────────────────────
@@ -147,7 +148,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.BLOCKER)
     @Description("Submit PA request for elective MRI — returns 201 with queued status.")
     public void submitPriorAuth_electiveMri_returnsQueued() {
-        WireMockHelper.stubPost("/Claim", 201, PA_SUBMITTED);
+        wireMock.stubPost("/Claim", 201, PA_SUBMITTED);
 
         PriorAuth request = FhirTestDataFactory
             .electiveMriPriorAuth(PATIENT_ID);
@@ -171,7 +172,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("Submit PA for routine office visit — typically auto-approved.")
     public void submitPriorAuth_routineVisit_returnsQueued() {
-        WireMockHelper.stubPost("/Claim", 201, PA_SUBMITTED);
+        wireMock.stubPost("/Claim", 201, PA_SUBMITTED);
 
         PriorAuth request = FhirTestDataFactory
             .routineVisitPriorAuth(PATIENT_ID);
@@ -196,7 +197,7 @@ public class PriorAuthTests {
                  "Demonstrates async polling pattern used in all FHIR payer integrations.")
     public void priorAuth_pollUntilApproved() {
         // Stub: 2 "queued" responses then "approved"
-        WireMockHelper.stubPolling(
+        wireMock.stubPolling(
             "/Claim/" + PA_ID,
             PA_PROCESSING,
             PA_APPROVED,
@@ -230,7 +231,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Poll PA status until denied — payer rejects elective procedure.")
     public void priorAuth_pollUntilDenied() {
-        WireMockHelper.stubPolling(
+        wireMock.stubPolling(
             "/Claim/" + PA_ID,
             PA_PROCESSING,
             PA_DENIED,
@@ -264,7 +265,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("Poll PA until pended — payer needs additional clinical information.")
     public void priorAuth_pollUntilPended() {
-        WireMockHelper.stubPolling(
+        wireMock.stubPolling(
             "/Claim/" + PA_ID,
             PA_PROCESSING,
             PA_PENDED,
@@ -302,7 +303,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("Complex PA uses exponential backoff polling — realistic for long-running reviews.")
     public void priorAuth_pollWithExponentialBackoff() {
-        WireMockHelper.stubPolling(
+        wireMock.stubPolling(
             "/Claim/" + PA_ID,
             PA_PROCESSING,
             PA_APPROVED,
@@ -335,7 +336,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.CRITICAL)
     @Description("POST /Claim (PA) missing patient reference should return 400.")
     public void submitPriorAuth_missingPatient_returns400() {
-        WireMockHelper.stubPost("/Claim", 400, BAD_REQUEST);
+        wireMock.stubPost("/Claim", 400, BAD_REQUEST);
 
         PriorAuth request = FhirTestDataFactory
             .electiveMriPriorAuth(PATIENT_ID);
@@ -354,7 +355,7 @@ public class PriorAuthTests {
     @Severity(SeverityLevel.NORMAL)
     @Description("GET /Claim/{id} for non-existent PA should return 404.")
     public void getPriorAuth_notFound_returns404() {
-        WireMockHelper.stubGet("/Claim/" + GHOST_ID, 404, NOT_FOUND);
+        wireMock.stubGet("/Claim/" + GHOST_ID, 404, NOT_FOUND);
 
         Response response = api.get("/Claim/" + GHOST_ID);
         AllureHelper.attachResponse("GET /Claim PA (not found)", response);
