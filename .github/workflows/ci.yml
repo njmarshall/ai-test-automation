@@ -165,6 +165,10 @@ jobs:
   # the gate (pom default excludedGroups=live,ui-live) and runs here with
   # -Dgroups=ui-live -DexcludedGroups=, headless (CI=true).
   # continue-on-error: an outage or slow page on either site never fails the build.
+  # -DthreadCount=4 starts all four classes at once, so the two Playwright classes
+  # always run at the same time (each on its own thread's PlaywrightFactory). With
+  # the default 3, the fourth class usually takes the thread SauceDemoPlaywrightTests
+  # frees after ~3s, so they would not overlap.
   ui-e2e:
     name: UI E2E (non-blocking)
     runs-on: ubuntu-24.04    # pinned, matches build-and-test (ships Chrome)
@@ -191,7 +195,7 @@ jobs:
           HEADLESS: "true"   # Playwright headless (UIConfig default, set explicitly)
         run: >
           mvn test -pl api -am --no-transfer-progress
-          -Dgroups=ui-live -DexcludedGroups=
+          -Dgroups=ui-live -DexcludedGroups= -DthreadCount=4
 
       # Surefire runs in api/, and UIConfig's screenshot dir is
       # "api/target/screenshots", so PNGs land in api/api/target/screenshots.
