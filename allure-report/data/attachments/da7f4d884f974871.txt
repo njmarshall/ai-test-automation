@@ -1,0 +1,16 @@
+=== GET /user/eugeniabalistreri ===
+Status: 200
+Time: 205ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 495707,
+    "username": "eugeniabalistreri",
+    "firstName": "Eugenia",
+    "lastName": "Balistreri",
+    "email": "robin.nikolaus@hotmail.com",
+    "password": "9pmi3x8qg",
+    "phone": "244-473-1623",
+    "userStatus": 1
+}
