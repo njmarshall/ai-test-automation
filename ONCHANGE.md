@@ -505,3 +505,19 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
   * Gate: `./mvnw clean verify`, shared 70/70, API 72 run, 0 failures, 0 skipped. TestSuite 18.4s.
 * Before the 3x proof, all 6 `SauceDemoPlaywrightTests` failed in `setUp` (network-idle timeout), on main too. That was fixed separately in #29 (entry above).
 * Result: on JDK 17, `./mvnw clean verify` passes. Shared 70 run, 0 failures. API gate 72 run, 0 failures, 0 skipped. TestSuite 38.5s.
+
+## 2026.12.02
+
+### Changed: Playwright BasePage waits for LOAD, not NETWORKIDLE (tracker row 25)
+
+* Why: Playwright's docs discourage `NETWORKIDLE` for tests, and saucedemo.com never reaches it (#29). Readiness should come from waiting for a real element.
+* `BasePage.navigate()` now waits for `LoadState.LOAD`. Its Javadoc says page objects must wait for a real element after `navigate()`. The class-level doc no longer lists a `waitForLoad()` method, which never existed.
+* Deleted `BasePage.waitForNetworkIdle()`. grep found no callers.
+* Deleted the `navigate()` override in `SaucePlaywrightPage` (added in #29), since `BasePage` now does the same thing. Its other helpers are unchanged.
+* Checked every Playwright page object. Only `SwaggerHomePage.open()` (waits for `.swagger-ui .scheme-container`) and `LoginPage.open()` (waits for the username field) call `navigate()`. The other SauceDemo pages are reached by clicks and wait for their title in `waitUntilLoaded()`. `PetEndpointPage` is only used after `SwaggerHomePage.open()`. No waits needed adding.
+* Proof the element wait protects us: changed `SCHEME_CONTAINER` to `.swagger-ui .does-not-exist-xyz` and ran `PetStoreUITests` alone (retries off). All 8 tests failed in `SwaggerHomePage.open()` with `TimeoutError: Timeout 10000ms exceeded. Call log: waiting for locator(".swagger-ui .does-not-exist-xyz") to be visible`. Reverted.
+* ui-live (`CI=true HEADLESS=true ./mvnw -q -pl api -am test -Dgroups=ui-live -DexcludedGroups= -DthreadCount=4`, JDK 17), 3 runs each:
+  * Before (main): 28/28 in 25s, 33s, 33s.
+  * After: 28/28 in 25s, 23s, 23s.
+* Gate: `./mvnw -q test`, API 72 run, 0 failures, 0 skipped.
+* README: no change (counts unchanged).

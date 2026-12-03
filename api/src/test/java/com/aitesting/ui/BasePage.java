@@ -15,14 +15,14 @@ import java.nio.file.Paths;
  * ═══════════════════════════════════════════════════════════════════════
  *
  * Every page object extends BasePage and inherits:
- *   → navigate()     — go to a URL and wait for load
+ *   → navigate()     — go to a URL and wait for the load event
  *   → getTitle()     — get current page title
  *   → isVisible()    — check if element is visible
  *   → click()        — click an element safely
  *   → fill()         — type into an input field
  *   → getText()      — get element text content
  *   → screenshot()   — capture screenshot
- *   → waitForLoad()  — wait for network idle
+ *   → waitForVisible() — wait for an element to be visible
  *
  * Mirrors the same pattern as ResponseValidator in the API layer:
  *   ResponseValidator → base assertions for all API tests
@@ -37,6 +37,7 @@ import java.nio.file.Paths;
  *
  *       public SwaggerHomePage open() {
  *           navigate(UIConfig.PETSTORE_UI_URL);
+ *           waitForVisible(SCHEME_CONTAINER); // required: wait for a real element
  *           return this;
  *       }
  *   }
@@ -55,14 +56,21 @@ public abstract class BasePage {
     // ── Navigation ────────────────────────────────────────────────────────────
 
     /**
-     * Navigate to a URL and wait for the page to fully load.
+     * Navigates to a URL and waits for the load event.
+     *
+     * <p>This does not wait for network idle. Playwright discourages
+     * NETWORKIDLE for tests, and some sites (saucedemo.com) never reach it.
+     * The load event does not mean the page is ready either: a single-page
+     * app can still be rendering. Page objects must wait for a real element
+     * after calling navigate(), for example
+     * {@code navigate(url); waitForVisible(SOME_SELECTOR);}.
      *
      * @param url full URL to navigate to
      */
     protected void navigate(String url) {
         log.debug("Navigating to: {}", url);
         page.navigate(url);
-        page.waitForLoadState(LoadState.NETWORKIDLE);
+        page.waitForLoadState(LoadState.LOAD);
         log.debug("Page loaded: {}", url);
     }
 
@@ -139,13 +147,6 @@ public abstract class BasePage {
      */
     protected void waitForVisible(String selector) {
         page.locator(selector).waitFor();
-    }
-
-    /**
-     * Waits for network to be idle — useful after AJAX calls.
-     */
-    protected void waitForNetworkIdle() {
-        page.waitForLoadState(LoadState.NETWORKIDLE);
     }
 
     /**
