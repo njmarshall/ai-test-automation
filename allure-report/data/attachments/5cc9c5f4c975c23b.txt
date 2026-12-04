@@ -1,0 +1,11 @@
+=== DELETE /pet/762470 ===
+Status: 200
+Time: 196ms
+Content-Type: application/json
+
+Body:
+{
+    "code": 200,
+    "type": "unknown",
+    "message": "762470"
+}

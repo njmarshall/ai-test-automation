@@ -1,0 +1,11 @@
+=== POST /user (setup) ===
+Status: 200
+Time: 218ms
+Content-Type: application/json
+
+Body:
+{
+    "code": 200,
+    "type": "unknown",
+    "message": "381591"
+}
