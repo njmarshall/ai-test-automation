@@ -545,3 +545,33 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
   * `./mvnw clean verify`: shared 71 run, 0 failures (70 plus the new redaction test). API gate 72 run, 0 failures, 0 skipped.
   * ui-live (`CI=true HEADLESS=true ./mvnw -q -pl api -am test -Dgroups=ui-live -DexcludedGroups= -DthreadCount=4`): 28 run, 28 pass. 14 `Step: ...` PNG screenshots in `api/target/allure-results`, same names as before. No failure screenshots, because nothing failed.
   * `./mvnw -pl api allure:report` (report tool 2.46.2) renders the new HTTP exchange attachment, with headers, body, status and timing.
+
+## 2026.12.04
+
+### Fixed: GitHub Pages did not update after PR #31 (Maven Central 429)
+
+* Symptom: the newest `gh-pages` deploy commit was for `102fc487` (PR #30). There was no deploy for `95c69bc8` (PR #31 merge).
+* Run: `AI Test Automation CI` 47286100217 (push to main, `95c69bc8`), conclusion failure.
+  * Build & Run API Tests: failure. "Build shared module" failed, "Run PetStore API tests" skipped, "Generate Allure report" failed, "Upload Allure HTML report" passed (it had nothing to upload), "Deploy Allure report to GitHub Pages" skipped (its `hashFiles(.../index.html)` condition was false).
+  * UI E2E (non-blocking): failure in "Build shared module". Shared unit tests and Live FHIR: passed. AI Test Generation: skipped.
+  * Errors: `GET .../maven-install-plugin-3.2.0.pom failed (attempt 1 of 4) due to status 429`, then `Plugin org.apache.maven.plugins:maven-install-plugin:3.2.0 ... could not be resolved ... HTTP Status: 429`. The report step hit the same thing: `Could not transfer artifact io.qameta.allure:allure-maven:pom:2.18.0 ... HTTP Status: 429`.
+* Cause: Maven Central rate limiting (HTTP 429), a temporary failure. It was not a code problem: the 2.46.2 report tool reads Allure Java 3.1.1 results without trouble.
+* Action: `gh run rerun 47286100217 --failed`, once. All jobs passed, the deploy step ran, and `gh-pages` got `bbaa4d5b deploy: 95c69bc88c6db83d1234855e068604de25d11ab2`.
+
+### Changed: Allure report tool 2.46.2 to Allure 3 (3.33.0), allure-maven 2.18.0 to 3.2.0
+
+* Versions: `allure-maven` 3.2.0, the latest on Maven Central (published 2026-11-23). `allure.report.version` 3.33.0, the latest `allure` on npm and the latest allure-framework/allure3 GitHub release (v3.33.0, 2026-11-05). Allure Java libraries stay on 3.1.1.
+* How it works: allure-maven 3.x picks the tool from `reportVersion`. 3.x runs Allure 3 (the npm package) on a Node.js it downloads itself (26.13.1 here), cached under `${project.basedir}/.allure` (`api/.allure` for `-pl api`). 2.x still runs the old allure-commandline zip. No Node install is needed locally or in CI.
+* Files: root `pom.xml` (plugin version, `allure.report.version`, rewritten comment), `.gitignore` (`.allure/` and `**/.allure/` instead of only `api/.allure/`), `.github/dependabot.yml` (comment only, see below).
+* Output folder: unchanged, `api/target/site/allure-maven-plugin/index.html` (log: `Generate report to .../api/target/site/allure-maven-plugin`). `ci.yml` needs no change: upload, deploy and `hashFiles` paths still match.
+* No legacy files to migrate: there is no `categories.json`, `environment.properties`, `executor.json` or `allurerc.*` in the repo (log: `Can't find information about categories`).
+* Real content (JDK 17): `./mvnw clean verify` passed (shared 71, API gate 72, 0 failures). `./mvnw -pl api allure:report` wrote a report whose `summary.json` says `total 72, passed 72`, and it has 72 files in `data/test-results/`, matching the gate. Opened headless with Playwright: home page "Results 72 ... Ver: 3.33.0". `PetTests.getPetById_notFound` shows its "HTTP exchange" attachments (POST /pet, headers, body, response, timing).
+* Masking (screenshot: `docs/images/allure3-http-exchange-api-key-masked.png`): run with a dummy `API_KEY`, the dummy value appears in 0 files in `allure-results` and 0 files in the report. All 106 `api_key` request headers are `__ALLURE_REDACTED__`, shown as `*****` in the rendered report.
+* Rollback: `./mvnw -pl api allure:report -Dallure.report.version=2.46.2` produced an Allure 2.46.2 report in the same folder (`widgets/summary.json` total 72). Note: `-Dreport.version=2.46.2` does NOT roll back here. `api/pom.xml` sets `<reportVersion>` explicitly, and explicit plugin configuration wins over that user property, so it still ran 3.33.0. Override the POM property instead.
+* Dependabot: no rule change. `allure-maven` is in `pluginManagement`, so Dependabot tracks it. It never offered 3.x because of the `semver-major` ignore, and from 3.2.0 on, minor and patch releases arrive in the `maven-minor-patch` group. `allure.report.version` is still plugin configuration that Dependabot does not see, so it is bumped by hand. Only the comment was outdated ("allure-commandline zip"), so it now says what 3.x runs and where to find versions.
+* CI note: the report step now downloads Node.js (nodejs.org) and the `allure` npm package (registry.npmjs.org) on every run, as well as Maven Central. A rate limit or outage there would fail "Generate Allure report" in the same way the 429 did.
+* History: Allure 3 keeps trend history in `.allure/history/report/history.jsonl`. CI starts from a clean checkout, so CI reports have no history (as before).
+
+### Cleanup: stale Dependabot branch
+
+* `dependabot/maven/io.rest-assured-json-schema-validator-6.3.0` was left on the remote after main reached 6.3.0. It had no open PR. Deleted with `git push origin --delete`.

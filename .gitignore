@@ -29,4 +29,5 @@ secrets.properties
 
 # OS
 Thumbs.db
-api/.allure/
+.allure/
+**/.allure/

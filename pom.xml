@@ -31,16 +31,19 @@
         <mockito.version>5.25.0</mockito.version>
         <!-- allure.version drives the Allure Java libraries (allure-testng,
              allure-rest-assured). allure.report.version is the Allure report
-             tool (io.qameta.allure:allure-commandline zip) that allure-maven
-             downloads for `mvn allure:report`. The two are released separately
-             and their version numbers do not line up: allure-commandline 2.35.6
-             does not exist on Maven Central, so one shared property broke the
-             report step. Keep allure.report.version on a version listed at
-             https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/
+             tool that allure-maven runs for `mvn allure:report`. The two are
+             released separately and their version numbers do not line up.
+             allure-maven 3.x picks the tool by this value: 3.x runs Allure 3
+             (the `allure` npm package, run on a Node.js that the plugin
+             downloads into ${project.basedir}/.allure, gitignored), 2.x runs
+             the old allure-commandline zip from Maven Central. Allure 3
+             versions are listed at https://www.npmjs.com/package/allure
+             (GitHub: allure-framework/allure3). Rollback to Allure 2:
+             mvn -pl api allure:report -Dallure.report.version=2.46.2
              Dependabot does not update it (it is only plugin configuration,
              not a dependency), so bump it by hand. -->
         <allure.version>3.1.1</allure.version>
-        <allure.report.version>2.46.2</allure.report.version>
+        <allure.report.version>3.33.0</allure.report.version>
         <jackson.version>2.23.0</jackson.version>
         <javafaker.version>1.0.2</javafaker.version>
         <slf4j.version>2.0.20</slf4j.version>
@@ -165,7 +168,7 @@
                 <plugin>
                     <groupId>io.qameta.allure</groupId>
                     <artifactId>allure-maven</artifactId>
-                    <version>2.18.0</version>
+                    <version>3.2.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
