@@ -2,6 +2,7 @@ package com.aitesting.ui.selenium;
 
 import com.aitesting.ui.UIConfig;
 import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -43,8 +44,8 @@ public final class SeleniumScreenshotHelper {
             Files.write(file, bytes);
             log.info("Failure screenshot saved: {}", file);
 
-            Allure.addAttachment("Screenshot (Selenium): " + testName,
-                "image/png", new ByteArrayInputStream(bytes), "png");
+            Allure.attachment("Screenshot (Selenium): " + testName,
+                "image/png", new ByteArrayInputStream(bytes), AttachmentOptions.withFileExtension("png"));
         } catch (Exception e) {
             log.error("Failed to capture screenshot for: {}", testName, e);
         }
@@ -57,8 +58,8 @@ public final class SeleniumScreenshotHelper {
         if (driver == null) return;
         try {
             byte[] bytes = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-            Allure.addAttachment("Step: " + stepName,
-                "image/png", new ByteArrayInputStream(bytes), "png");
+            Allure.attachment("Step: " + stepName,
+                "image/png", new ByteArrayInputStream(bytes), AttachmentOptions.withFileExtension("png"));
         } catch (Exception e) {
             log.warn("Could not capture step screenshot: {}", stepName);
         }

@@ -2,6 +2,7 @@ package com.aitesting.ui;
 
 import com.microsoft.playwright.Page;
 import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,11 +77,11 @@ public final class ScreenshotHelper {
             log.info("Failure screenshot saved: {}", filePath);
 
             // Attach to Allure report
-            Allure.addAttachment(
+            Allure.attachment(
                 "Screenshot — " + testName,
                 "image/png",
                 new ByteArrayInputStream(bytes),
-                "png"
+                AttachmentOptions.withFileExtension("png")
             );
 
         } catch (IOException e) {
@@ -102,11 +103,11 @@ public final class ScreenshotHelper {
             byte[] bytes = page.screenshot(
                 new Page.ScreenshotOptions().setFullPage(false));
 
-            Allure.addAttachment(
+            Allure.attachment(
                 "Step: " + stepName,
                 "image/png",
                 new ByteArrayInputStream(bytes),
-                "png"
+                AttachmentOptions.withFileExtension("png")
             );
         } catch (Exception e) {
             log.warn("Could not capture step screenshot: {}", stepName);

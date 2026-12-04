@@ -39,7 +39,7 @@
              https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/
              Dependabot does not update it (it is only plugin configuration,
              not a dependency), so bump it by hand. -->
-        <allure.version>2.35.6</allure.version>
+        <allure.version>3.1.1</allure.version>
         <allure.report.version>2.46.2</allure.report.version>
         <jackson.version>2.23.0</jackson.version>
         <javafaker.version>1.0.2</javafaker.version>
@@ -89,16 +89,15 @@
                 <version>${mockito.version}</version>
             </dependency>
 
-            <!-- Allure Reporting -->
+            <!-- Allure Reporting: the BOM pins every io.qameta.allure library
+                 (allure-testng, allure-rest-assured and their allure-java-commons)
+                 to one version, so modules list them without a version. -->
             <dependency>
                 <groupId>io.qameta.allure</groupId>
-                <artifactId>allure-testng</artifactId>
+                <artifactId>allure-bom</artifactId>
                 <version>${allure.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.qameta.allure</groupId>
-                <artifactId>allure-rest-assured</artifactId>
-                <version>${allure.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Jackson JSON -->
