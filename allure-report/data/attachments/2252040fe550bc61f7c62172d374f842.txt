@@ -1,0 +1,84 @@
+=== GET /pet/findByStatus?status=pending ===
+Status: 200
+Time: 228ms
+Content-Type: application/json
+
+Body:
+[
+    {
+        "id": 987654321,
+        "name": "Rex",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 9223372016900027820,
+        "name": "doggie",
+        "photoUrls": [
+            
+        ],
+        "tags": [
+            
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 382246,
+        "category": {
+            "id": 436811,
+            "name": "Fish"
+        },
+        "name": "Duke",
+        "photoUrls": [
+            "https://example.com/photos/94b26e41-0f2c-4731-9ef2-5439dce51a68"
+        ],
+        "tags": [
+            {
+                "id": 188515,
+                "name": "omnis"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 202217,
+        "category": {
+            "id": 707451,
+            "name": "Fish"
+        },
+        "name": "Luna",
+        "photoUrls": [
+            "https://example.com/photos/b6e89b8d-96c2-44ed-9cc4-284f35391d19"
+        ],
+        "tags": [
+            {
+                "id": 258474,
+                "name": "provident"
+            }
+        ],
+        "status": "pending"
+    },
+    {
+        "id": 498119,
+        "category": {
+            "id": 34908,
+            "name": "Cat"
+        },
+        "name": "Chloe",
+        "photoUrls": [
+            "https://example.com/photos/7a16f31f-a60b-47b7-acfe-fe913a43d241"
+        ],
+        "tags": [
+            {
+                "id": 823999,
+                "name": "in"
+            }
+        ],
+        "status": "pending"
+    }
+]

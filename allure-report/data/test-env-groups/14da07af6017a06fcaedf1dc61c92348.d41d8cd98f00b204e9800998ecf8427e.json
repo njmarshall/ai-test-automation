@@ -1,0 +1,1 @@
+{"id":"14da07af6017a06fcaedf1dc61c92348.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.healthcare.api.PriorAuthTests.submitPriorAuth_missingPatient_returns400","name":"submitPriorAuth_missingPatient_returns400","status":"passed","testResultsByEnv":{"default":"18da39088419bc1be6d2d3be4a3998ad"}}

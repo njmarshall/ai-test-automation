@@ -1,0 +1,1 @@
+{"id":"3a7b87fe00c6e6db4ffee418f12aac1e.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.StoreTests.placeOrder_zeroQuantity_isAccepted","name":"placeOrder_zeroQuantity_isAccepted","status":"passed","testResultsByEnv":{"default":"84cd91ca08f846a3572d55a8730deb0c"}}

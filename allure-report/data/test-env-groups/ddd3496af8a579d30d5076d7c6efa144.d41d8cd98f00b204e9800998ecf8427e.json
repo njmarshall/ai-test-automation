@@ -1,0 +1,1 @@
+{"id":"ddd3496af8a579d30d5076d7c6efa144.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.healthcare.api.ClaimTests.submitClaim_missingPatient_returns400","name":"submitClaim_missingPatient_returns400","status":"passed","testResultsByEnv":{"default":"fb8b00f481ccd5416cc17d56b199d414"}}

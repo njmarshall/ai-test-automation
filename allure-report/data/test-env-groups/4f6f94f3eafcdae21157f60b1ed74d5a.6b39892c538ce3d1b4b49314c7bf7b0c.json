@@ -1,0 +1,1 @@
+{"id":"4f6f94f3eafcdae21157f60b1ed74d5a.6b39892c538ce3d1b4b49314c7bf7b0c","fullName":"com.aitesting.insurance.api.ClaimsTests.closeClaim_alreadyClosed_returns409","name":"closeClaim_alreadyClosed_returns409","status":"passed","testResultsByEnv":{"default":"bf6e58f24abcaf0f9124f759aefd148d"}}
