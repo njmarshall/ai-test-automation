@@ -1,6 +1,7 @@
 package com.aitesting.shared.reporting;
 
 import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.model.Status;
 import io.restassured.response.Response;
 import org.slf4j.Logger;
@@ -43,10 +44,10 @@ public final class AllureHelper {
                 response.getContentType(),
                 response.asPrettyString()
         );
-        Allure.addAttachment(stepName + " — response",
+        Allure.attachment(stepName + " — response",
                 "text/plain",
                 new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)),
-                ".txt");
+                AttachmentOptions.withFileExtension(".txt"));
         log.debug("Allure attachment added: {}", stepName);
     }
 
@@ -54,10 +55,10 @@ public final class AllureHelper {
      * Attaches a request body string to the Allure report.
      */
     public static void attachRequest(String stepName, String requestBody) {
-        Allure.addAttachment(stepName + " — request",
+        Allure.attachment(stepName + " — request",
                 "application/json",
                 new ByteArrayInputStream(requestBody.getBytes(StandardCharsets.UTF_8)),
-                ".json");
+                AttachmentOptions.withFileExtension(".json"));
     }
 
     // ── Steps ─────────────────────────────────────────────────────────────────
@@ -108,8 +109,8 @@ public final class AllureHelper {
      * Adds a plain text note to the current test.
      */
     public static void note(String message) {
-        Allure.addAttachment("Note", "text/plain",
-                new ByteArrayInputStream(message.getBytes(StandardCharsets.UTF_8)), ".txt");
+        Allure.attachment("Note", "text/plain",
+                new ByteArrayInputStream(message.getBytes(StandardCharsets.UTF_8)), AttachmentOptions.withFileExtension(".txt"));
     }
 
     /** Prevent instantiation. */

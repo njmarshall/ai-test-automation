@@ -521,3 +521,27 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
   * After: 28/28 in 25s, 23s, 23s.
 * Gate: `./mvnw -q test`, API 72 run, 0 failures, 0 skipped.
 * README: no change (counts unchanged).
+
+## 2026.12.03
+
+### Changed: Allure Java libraries 2.35.6 to 3.1.1 (Allure 3, step 2 of 2)
+
+* Version: `allure.version` 3.1.1, the latest allure-java 3.x on Maven Central (3.0.0, 3.0.1, 3.1.0, 3.1.1). Step 1 (the report tool, `allure.report.version` 2.46.2) is unchanged.
+* Root `pom.xml`: the two managed entries (`allure-testng`, `allure-rest-assured`) are replaced by one `io.qameta.allure:allure-bom:${allure.version}` import, so every Allure library, including `allure-java-commons`, stays on one version. `shared/pom.xml` already lists them without versions.
+* Requirements: Java 17+ and TestNG 7.10+. We have JDK 17 and TestNG 7.12.0.
+* `Allure.addAttachment(name, type, stream, ext)` was removed. All 7 call sites now use `Allure.attachment(name, type, stream, AttachmentOptions.withFileExtension(ext))`: `AllureHelper` (3), `ScreenshotHelper` (2), `SeleniumScreenshotHelper` (2). Attachment names are unchanged. Allure 3 also shows each attachment as a step with the same name.
+* REST Assured: `AllureRestAssured` now writes one "HTTP exchange" attachment per call (`*-attachment.httpexchange`, `application/vnd.allure.http+json`) instead of separate request and response HTML attachments. We never used `setRequestTemplate`/`setResponseTemplate`.
+* Security (the report is public on GitHub Pages). PetTests (12 tests) run with fake values. A file count is the number of files in `api/target/allure-results` that contain the value:
+  * main, 2.35.6: `BEARER_TOKEN=fake-token-abc123` in 21 of 59 attachment files (request attachments and their curl lines). `API_KEY=fake-apikey-xyz789` in 21 of 59.
+  * 3.1.1 with no masking of our own: bearer token in 0 of 38 (Allure 3 redacts `Authorization` by default), but `api_key` still in 21 of 38. Allure 3 does not redact it by default.
+  * 3.1.1 with this change: bearer token in 0 of 38, `api_key` in 0 of 38. Both header values show as `__ALLURE_REDACTED__` (`*****` in the report).
+  * Fix: `ApiClient.allureFilter()` builds the filter with `configureHttpExchange(e -> e.redactHeaders(REDACTED_HEADERS))`, where `REDACTED_HEADERS` is `Authorization` and `api_key`. Authorization is listed too so it does not depend on the library default (`HttpExchange.Builder` has `clearRedactedHeaders()`).
+  * Test: `shared` `ApiClientAllureRedactionTest` sends fake Authorization and api_key headers through `ApiClient.allureFilter()` to a JDK `HttpServer` on a loopback port, captures attachments with an in-memory `AllureResultsWriter`, and asserts neither value appears (and that both header names do, so it cannot pass on an empty attachment). Removing the `configureHttpExchange(...)` call made it fail (`api_key must be masked in Allure attachments`). Restored, it passes.
+  * CI exposure: the gate passes `secrets.API_KEY` and `secrets.BEARER_TOKEN`, but neither is set as a repo secret today (`gh secret list` shows only `LLM_API_KEY`), so no real credential was published.
+* History reset (one time, expected): Allure 3 gives TestNG tests new identifiers, so the History and Retries tabs and the trend graphs start again from the first report built with 3.1.1. Older history entries do not carry over.
+* `allure.results.clean.*` properties were removed in 3.x. We never set them. CI starts from a clean checkout. Locally, use `./mvnw clean`.
+* Dependabot: no change. The `semver-major` ignore for `*` is why it never offered 3.x (majors are done by hand, like this one). It reads `allure.version` through the BOM import, so 3.x minor and patch updates arrive in the `maven-minor-patch` group. `allure.report.version` is still plugin configuration and still bumped by hand.
+* Results (JDK 17):
+  * `./mvnw clean verify`: shared 71 run, 0 failures (70 plus the new redaction test). API gate 72 run, 0 failures, 0 skipped.
+  * ui-live (`CI=true HEADLESS=true ./mvnw -q -pl api -am test -Dgroups=ui-live -DexcludedGroups= -DthreadCount=4`): 28 run, 28 pass. 14 `Step: ...` PNG screenshots in `api/target/allure-results`, same names as before. No failure screenshots, because nothing failed.
+  * `./mvnw -pl api allure:report` (report tool 2.46.2) renders the new HTTP exchange attachment, with headers, body, status and timing.

@@ -11,6 +11,7 @@ import io.restassured.specification.RequestSpecification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -90,7 +91,7 @@ public class ApiClient {
                                 BaseConfig.REQUEST_TIMEOUT_MS)
                     )
             )
-            .addFilter(new AllureRestAssured());
+            .addFilter(allureFilter());
 
         if (!BaseConfig.BEARER_TOKEN.isBlank()) {
             builder.addHeader("Authorization",
@@ -105,6 +106,26 @@ public class ApiClient {
 
         this.spec = builder.build();
         log.info("ApiClient created — baseUri: {}", baseUrl);
+    }
+
+    /**
+     * Header names whose values are replaced with a placeholder in the Allure
+     * HTTP exchange attachment. The report is published on GitHub Pages, so
+     * credentials must never reach allure-results. Allure 3 already redacts
+     * Authorization by default, but not api_key; both are listed so neither
+     * depends on library defaults.
+     */
+    static final List<String> REDACTED_HEADERS = List.of("Authorization", "api_key");
+
+    /**
+     * The Allure filter every client uses: one HTTP exchange attachment per
+     * call, with {@link #REDACTED_HEADERS} masked. Covered by
+     * ApiClientAllureRedactionTest.
+     */
+    static AllureRestAssured allureFilter() {
+        return new AllureRestAssured()
+            .configureHttpExchange(exchange ->
+                exchange.redactHeaders(REDACTED_HEADERS));
     }
 
     // ── Instance HTTP methods ─────────────────────────────────────────────────
