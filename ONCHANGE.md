@@ -596,3 +596,15 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Links: every relative link in README.md points to a file on the branch. The 8 wiki links point to pages that exist in the wiki repo (9 pages with Home).
 * Not changed, for a later decision: README still calls `ApiClientFactory` "SOLID Interface Segregation" (Overview and the pattern section), while the 2026.11.17 entry changed its Javadoc to "Static Factory Methods" because ISP did not match the code.
 * Follow-up (same day): README now calls `ApiClientFactory` "static factory methods" (Key capabilities, project tree, pattern section heading and intro, wiki table row), matching the 2026.11.17 Javadoc.
+
+## 2026.12.06
+
+### Changed: PetStore gate runs against the official Docker image (tracker row 29)
+
+* Why: the gate should only fail for our code. PetTests, StoreTests and UserTests (29 tests) called the public `petstore.swagger.io`, a shared demo server we do not control.
+* Image: `swaggerapi/petstore:1.0.9@sha256:0e1dfe750f42613c266e0edf78fa3f0247c04226fe028d5b98d21cb42eb64649` (newest release, same digest as `latest` on 2026.12.06). Docker Hub: https://hub.docker.com/r/swaggerapi/petstore
+* Change (`ci.yml`): `build-and-test` starts the image as a service container (`SWAGGER_BASE_PATH=/v2`, port 8080), a step waits up to 60s for `http://localhost:8080/v2/store/inventory` and fails with a clear `::error::` if it never answers, and the gate sets `BASE_URL=http://localhost:8080/v2` (it no longer reads `vars.BASE_URL`). New job `Live PetStore (non-blocking)` (`continue-on-error: true`) runs the same 29 tests against `https://petstore.swagger.io/v2` to catch drift between the public site and the image.
+* Local check: skipped. Docker is not installed on this Mac (`docker: command not found`), so the first run against the image was in CI.
+* CI proof, run 47688901064 (PR #35): the runner pulled the pinned digest; the wait step logged `PetStore container is up at http://localhost:8080/v2/store/inventory after 1s`; gate 72 run, 0 failures, 0 skipped, no reruns; 52 Allure HTTP exchange files name `http://localhost:8080/v2/...` and 0 name `petstore.swagger.io`. Live PetStore job: 29 run, 0 failures.
+* Fail-fast proof (local, JDK 17): `BASE_URL=http://localhost:59999/v2` (nothing listening) with `-Dtest=PetTests,StoreTests,UserTests`: 29 run, 29 failures, every one `java.net.ConnectException: Connection refused`, suite time 1.1s, no hang.
+* Tests that behaved differently against the image: none. All 29 pass on both servers. No assertion was changed.
