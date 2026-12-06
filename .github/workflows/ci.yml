@@ -46,6 +46,19 @@ jobs:
     permissions:
       contents: write   # Required: allows peaceiris/actions-gh-pages to push to gh-pages branch
 
+    # Official Swagger PetStore v2 server, run next to the job so the gate only
+    # fails for our code, never for an outage or data churn on the public
+    # petstore.swagger.io. Pinned by tag AND digest (tag for humans, digest so a
+    # re-pushed tag can't change what runs). https://hub.docker.com/r/swaggerapi/petstore
+    # The public site still runs in live-petstore-tests (non-blocking drift check).
+    services:
+      petstore:
+        image: swaggerapi/petstore:1.0.9@sha256:0e1dfe750f42613c266e0edf78fa3f0247c04226fe028d5b98d21cb42eb64649
+        env:
+          SWAGGER_BASE_PATH: /v2
+        ports:
+          - 8080:8080
+
     steps:
       # ── Checkout ────────────────────────────────────────────────────────────
       - name: Checkout repository
@@ -63,12 +76,29 @@ jobs:
       - name: Build shared module
         run: mvn install -pl shared -am -DskipTests --no-transfer-progress
 
+      # ── Wait for the PetStore service container ─────────────────────────────
+      # Service containers start before the steps, but the Jetty app inside can
+      # still be booting. Poll for up to 60s, then fail with a clear message.
+      - name: Wait for local PetStore server
+        run: |
+          url=http://localhost:8080/v2/store/inventory
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$url"; then
+              echo "PetStore container is up at $url after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::PetStore service container never answered at $url within 60s (check the 'Initialize containers' step and the image tag/digest)"
+          exit 1
+
       # ── Run API tests ────────────────────────────────────────────────────────
       # Gate: pom default excludedGroups=live skips group "live" (public HAPI FHIR), see live-fhir-tests.
+      # BASE_URL is the local PetStore service container above, not the public site.
       - name: Run PetStore API tests
         env:
           CI:                    "true"   # headless if any browser test is ever added back to the gate
-          BASE_URL:             ${{ vars.BASE_URL || 'https://petstore.swagger.io/v2' }}
+          BASE_URL:              "http://localhost:8080/v2"
           REQUEST_TIMEOUT_MS:    "10000"
           RESPONSE_TIME_SLA_MS:  "3000"
           LIVE_API_SLA_MS:       "8000"
@@ -154,6 +184,54 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: live-fhir-test-results
+          path: api/target/surefire-reports/
+          retention-days: 14
+
+  # ── Live public PetStore (non-blocking drift check) ───────────────────────
+  # The gate runs PetTests, StoreTests and UserTests against the pinned
+  # swaggerapi/petstore Docker image. This job runs the same 29 tests against the
+  # public https://petstore.swagger.io/v2. Its purpose is to catch drift between
+  # the public site and the Docker image (a behaviour change on one side shows up
+  # as a failure here but not in the gate). continue-on-error: an outage or slow
+  # response on the public site never fails the build.
+  live-petstore-tests:
+    name: Live PetStore (non-blocking)
+    runs-on: ubuntu-24.04    # pinned, matches build-and-test
+    needs: shared-unit-tests
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build shared module
+        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
+
+      - name: Run PetStore API tests against the public site
+        env:
+          CI:                    "true"
+          BASE_URL:              "https://petstore.swagger.io/v2"
+          REQUEST_TIMEOUT_MS:    "10000"
+          LIVE_API_SLA_MS:       "8000"
+          LOG_ALL_REQUESTS:      "false"
+          ALLURE_ATTACH_ALWAYS:  "true"
+        run: >
+          mvn test -pl api -am --no-transfer-progress
+          -Dtest=PetTests,StoreTests,UserTests
+          -Dsurefire.failIfNoSpecifiedTests=false
+
+      - name: Upload Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-petstore-test-results
           path: api/target/surefire-reports/
           retention-days: 14
 
