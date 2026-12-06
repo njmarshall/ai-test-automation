@@ -21,7 +21,7 @@ for async workflows. Each industry suite only adds its own data and checks.
 
 - AI-powered test generation from OpenAPI specs via `TestGenerator`
 - **CRTP** (Curiously Recurring Template Pattern) for type-safe factory and validator hierarchies
-- **ApiClientFactory** implementing SOLID Interface Segregation — supports multiple API servers per test run
+- **ApiClientFactory** with static factory methods — one method per target server (`forPrimaryApi()`, `forWireMock(port)`, `forFhirApi()`), each returning a configured `ApiClient`
 - **AsyncApiClient** with `pollUntil()`, `pollUntilTerminal()`, and `pollWithBackoff()` — models real healthcare prior authorization and insurance claims adjudication workflows
 - **WireMock** mock server for deterministic industry API testing (Insurance, Healthcare)
 - Healthcare **FHIR R4** integration against real `hapi.fhir.org` server — HIPAA-safe synthetic data
@@ -92,7 +92,7 @@ ai-test-automation/
 │       │   └── BaseConfig.java          # Typed constants (URLs, timeouts, keys)
 │       ├── http/
 │       │   ├── ApiClient.java           # RestAssured wrapper — instantiable
-│       │   ├── ApiClientFactory.java    # SOLID ISP — forPrimaryApi(), forWireMock(port), forFhirApi()
+│       │   ├── ApiClientFactory.java    # Static factory methods — forPrimaryApi(), forWireMock(port), forFhirApi()
 │       │   ├── AsyncApiClient.java      # Async polling — pollUntil, pollUntilTerminal, pollWithBackoff
 │       │   └── AuthHelper.java          # Bearer / API key / Basic auth
 │       ├── assertions/
@@ -330,10 +330,11 @@ Map<String, Object> pet = PetTestDataFactory.create()
 
 ---
 
-### ApiClientFactory — SOLID Interface Segregation
+### ApiClientFactory — Static Factory Methods
 
-Each test class gets exactly the client it needs. No test is forced to
-use a client configured for another server.
+One static method per target server, each returning an `ApiClient`
+configured for that server's base URL. A test calls the method for the
+server it talks to; `forUrl()` covers any other URL.
 
 ```java
 // PetStore — primary API
@@ -426,7 +427,7 @@ Nine pages of architecture documentation:
 | Page | Description |
 |---|---|
 | [Framework Architecture](../../wiki/Framework-Architecture) | Design patterns, CRTP mechanics, debug walkthrough |
-| [ApiClientFactory](../../wiki/ApiClientFactory) | SOLID ISP — multi-server support, WireMock integration |
+| [ApiClientFactory](../../wiki/ApiClientFactory) | Static factory methods — one configured client per server, WireMock integration |
 | [AsyncApiClient](../../wiki/AsyncApiClient) | Polling strategies, timeout guidance, industry use cases |
 | [Alternative Design Patterns](../../wiki/Alternative-Design-Patterns) | CRTP vs Delegation — full comparison |
 | [Healthcare Industry Guide](../../wiki/Healthcare-Industry) | FHIR R4, HIPAA, async prior auth, 30 tests |
