@@ -1,1 +1,1 @@
-{"id":"3db1025da3130b07a5b31a96bdeec4af.1a6f3b0c2d66ecdd4718b1c69a4a749d","fullName":"com.aitesting.petstore.api.PetTests.createPet_happyPath","name":"createPet_happyPath","status":"passed","testResultsByEnv":{"default":"330da0192b46fdcd4e67443a970833e0"}}
+{"id":"3db1025da3130b07a5b31a96bdeec4af.1a6f3b0c2d66ecdd4718b1c69a4a749d","fullName":"com.aitesting.petstore.api.PetTests.createPet_happyPath","name":"createPet_happyPath","status":"passed","testResultsByEnv":{"default":"6c45c20c569bbef6511255708bbc94a3"}}

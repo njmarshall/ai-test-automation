@@ -1,0 +1,14 @@
+=== POST /store/order (setup) ===
+Status: 200
+Time: 300ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 12188,
+    "petId": 254155,
+    "quantity": 5,
+    "shipDate": "2025-01-01T00:00:00.000+0000",
+    "status": "placed",
+    "complete": false
+}
