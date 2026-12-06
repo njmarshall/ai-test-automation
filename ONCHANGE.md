@@ -575,3 +575,24 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 ### Cleanup: stale Dependabot branch
 
 * `dependabot/maven/io.rest-assured-json-schema-validator-6.3.0` was left on the remote after main reached 6.3.0. It had no open PR. Deleted with `git push origin --delete`.
+
+## 2026.12.05
+
+### Docs: README refreshed, every number from a real run
+
+* Why: the README is read by recruiters and hiring managers, so every claim should be true and checkable, with the best evidence near the top.
+* Counts, from runs today (JDK 17, branch `docs/readme-refresh` at `2e74d60b`):
+  * `./mvnw clean verify`: shared 71 run, 0 failures. API gate 72 run, 0 failures, 0 skipped. Per class (Surefire XML): PetTests 12, StoreTests 6, UserTests 11 (PetStore 29); QuoteTests 12, PolicyTests 8, ClaimsTests 8 (Insurance 28); healthcare ClaimTests 7, PriorAuthTests 8 (15).
+  * Live FHIR and UI E2E, from main CI run 47397454660 (`2e74d60b`, push, 2026-12-04): live 15 run, 0 failures (PatientTests 9, EncounterTests 6); UI 28 run, 0 failures. UI per class from the source: SauceDemoSeleniumTests 6, SauceDemoPlaywrightTests 6, PetStoreUITests 8, PetStoreSeleniumTests 8.
+  * All matched the expected numbers.
+* Headline: "103 tests (72 CI gate + 15 live FHIR + 16 PetStore UI)" became "186 tests (71 shared unit + 72 API gate + 15 live FHIR + 28 UI)". The old headline left out the 12 SauceDemo tests and the shared unit tests.
+* Test Results table: added SauceDemo Selenium (6) and SauceDemo Playwright (6) rows. Total 103 became 115 (API 87 + UI 28). The suite table gains a "Shared unit tests" row (71).
+* Removed claims nobody can check: "built to FAANG-grade standards", "architect-level design patterns used at Google and Meta", "the same pattern used at Google and Meta". Each is replaced with what the code does.
+* Added near the top: the live Allure 3 report link (gate results, rebuilt on every push to `main`).
+* New "Engineering evidence" table (claim, proof, where) from ONCHANGE and PRs #27, #30, #31, plus `scripts/article19_proof.sh` and the `TestGenerator` checks.
+* `scripts/article19_proof.sh` was run today for that row: old test against the buggy stub PASSED (missed the defect); new test against the buggy stub FAILED (`Expected: <404> but: was <200>`); both passed against the correct stub.
+* "Plan: WireMock for FHIR Patient create (Option C)" now says plainly that it is not built yet.
+* AI generation command: the old example read `api/src/test/resources/petstore-openapi.json`, which does not exist. It now uses the live spec URL and `-Dexec.classpathScope=compile`, like the CI `generate-tests` job. Run today with `LLM_API_KEY` unset: TestGeneratorRunner started and stopped with `Configuration error: LLM_API_KEY is not set`. No LLM call was made.
+* Links: every relative link in README.md points to a file on the branch. The 8 wiki links point to pages that exist in the wiki repo (9 pages with Home).
+* Not changed, for a later decision: README still calls `ApiClientFactory` "SOLID Interface Segregation" (Overview and the pattern section), while the 2026.11.17 entry changed its Javadoc to "Static Factory Methods" because ISP did not match the code.
+* Follow-up (same day): README now calls `ApiClientFactory` "static factory methods" (Key capabilities, project tree, pattern section heading and intro, wiki table row), matching the 2026.11.17 Javadoc.

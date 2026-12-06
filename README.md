@@ -1,26 +1,46 @@
 # ai-test-automation
 
-> AI-powered API test automation framework in Java — built to FAANG-grade standards.
-> Three industry capstones · 103 tests (72 CI gate + 15 live FHIR + 16 PetStore UI) · 0 failures · CRTP · SOLID · AsyncApiClient
+> AI-powered API test automation framework in Java, with GitHub Actions CI on every push and pull request.
+> Three industry capstones · 186 tests (71 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
+
+**Live test report:** [njmarshall.github.io/ai-test-automation/allure-report](https://njmarshall.github.io/ai-test-automation/allure-report/),
+the Allure 3 report for the 72 test API gate, rebuilt on every push to `main`.
 
 ---
 
 ## Overview
 
-Production-grade, multi-industry API test automation framework demonstrating
-architect-level design patterns used at Google and Meta.
+Multi-industry API test automation framework (PetStore, Insurance, Healthcare FHIR R4).
+Shared code lives in one `shared` library: a fluent response validator and test data
+factory built on CRTP generics, one HTTP client per target server, and polling helpers
+for async workflows. Each industry suite only adds its own data and checks.
 
 **Key capabilities:**
 
 - AI-powered test generation from OpenAPI specs via `TestGenerator`
 - **CRTP** (Curiously Recurring Template Pattern) for type-safe factory and validator hierarchies
-- **ApiClientFactory** implementing SOLID Interface Segregation — supports multiple API servers per test run
+- **ApiClientFactory** with static factory methods — one method per target server (`forPrimaryApi()`, `forWireMock(port)`, `forFhirApi()`), each returning a configured `ApiClient`
 - **AsyncApiClient** with `pollUntil()`, `pollUntilTerminal()`, and `pollWithBackoff()` — models real healthcare prior authorization and insurance claims adjudication workflows
 - **WireMock** mock server for deterministic industry API testing (Insurance, Healthcare)
 - Healthcare **FHIR R4** integration against real `hapi.fhir.org` server — HIPAA-safe synthetic data
 - Parallel execution via TestNG · Allure HTML reports · GitHub Actions CI/CD
+
+---
+
+## Engineering evidence
+
+Each claim below was tested by breaking something on purpose or by counting before and after.
+Details are in [ONCHANGE.md](ONCHANGE.md) and the linked pull requests.
+
+| Claim | How it is proven | Where |
+|---|---|---|
+| WireMock is safe for parallel test classes | Each WireMock class now starts its own server on a free port. With the 5 WireMock classes forced to overlap, the old shared server on port 8089 failed with `Failed to bind to /0.0.0.0:8089` 16 times (4 fail, 35 skipped); the new code passed 43/43 in 3 runs in a row. The gate (88 tests at the time) went from about 81s to about 30s. | [#27](https://github.com/njmarshall/ai-test-automation/pull/27), [WireMockHelper.java](api/src/test/java/com/aitesting/util/api/WireMockHelper.java) |
+| Credentials never reach the public report | With fake values, the bearer token and the `api_key` were each in 21 of 59 Allure attachment files before the fix, and in 0 after. `ApiClientAllureRedactionTest` fails if the masking call is removed. | [#31](https://github.com/njmarshall/ai-test-automation/pull/31), [ApiClientAllureRedactionTest.java](shared/src/test/java/com/aitesting/shared/http/ApiClientAllureRedactionTest.java), [screenshot](docs/images/allure3-http-exchange-api-key-masked.png) |
+| Playwright page waits are real | A selector was broken on purpose: all 8 Swagger UI Playwright tests failed with a clear `Timeout 10000ms exceeded ... waiting for locator(...) to be visible`. | [#30](https://github.com/njmarshall/ai-test-automation/pull/30), [BasePage.java](api/src/test/java/com/aitesting/ui/BasePage.java) |
+| Tests can fail when they should | A script runs the old and new versions of `PetTests#getPetById_notFound` against a local PetStore stub, once in a buggy mode (a deleted pet still returns 200) and once in a correct mode (404). It reports PASSED or FAILED only when the Surefire report shows the test really ran, and NOT VERIFIED otherwise. Run on 2026.12.05: against the buggy stub the old test PASSED (it missed the defect) and the new test FAILED (`Expected: <404> but: was <200>`); against the correct stub both passed. | [scripts/article19_proof.sh](scripts/article19_proof.sh) |
+| AI generated tests are checked before they are accepted | `TestGenerator` rejects a whole reply cut off at `max_tokens`. Each class must have the exact expected package line, at least one `@Test` and a valid public class name. It is rejected if it uses `nonExistentId()`, `dependsOnMethods` or `priority =`, or accepts two status codes joined by `\|\|`. It must then compile in memory against the real framework classes. Rejections are logged with the reason, and the runner exits 3 if nothing was accepted. | [TestGenerator.java](shared/src/main/java/com/aitesting/shared/ai/TestGenerator.java), [JavaCompileCheck.java](shared/src/main/java/com/aitesting/shared/ai/JavaCompileCheck.java), [TestGeneratorTest.java](shared/src/test/java/com/aitesting/shared/ai/TestGeneratorTest.java) |
 
 ---
 
@@ -30,13 +50,18 @@ architect-level design patterns used at Google and Meta.
 |---|---|---|---|
 | **PetStore** | 29 | ✅ Passing | Live Swagger API |
 | **Insurance** | 28 | ✅ Passing | WireMock |
-| **Healthcare FHIR R4** | 30 | ✅ Passing | HAPI FHIR + WireMock |
+| **Healthcare FHIR R4** | 30 | ✅ Passing (15 WireMock in the gate, 15 live in a non-blocking job) | HAPI FHIR + WireMock |
 | **PetStore UI (Playwright)** | 8 | ✅ Passing (non-blocking job) | Playwright + Chromium |
 | **PetStore UI (Selenium)** | 8 | ✅ Passing (non-blocking job) | Selenium WebDriver + Chrome |
-| **Total** | **103** | **✅ 0 failures** | | |
+| **SauceDemo UI (Selenium)** | 6 | ✅ Passing (non-blocking job) | Selenium WebDriver + Chrome |
+| **SauceDemo UI (Playwright)** | 6 | ✅ Passing (non-blocking job) | Playwright + Chromium |
+| **Total** | **115** | **✅ 0 failures** | |
+
+The `shared` library adds 71 unit tests (JUnit 5), run in their own CI job, for 186 in all.
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
+| **Shared unit tests** | `shared` module, JUnit 5 | 71 | Yes |
 | **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
 | **UI E2E** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests, PetStoreSeleniumTests, PetStoreUITests) | 28 | No (`continue-on-error`) |
@@ -45,7 +70,8 @@ architect-level design patterns used at Google and Meta.
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
 against an 8s SLA). Raising the SLA each time hides real regressions, so these
 tests are tagged `@Test(groups = "live")` and run in their own non-blocking CI job.
-The gate stays deterministic. Plan: WireMock for FHIR Patient create (Option C).
+The gate stays deterministic. Not built yet: a WireMock stub for FHIR Patient
+create, which would let the gate cover Patient create without the public server.
 
 **Why UI tests are separate:** every browser test (group `ui-live`) drives a
 third-party page: the PetStore Swagger UI at `petstore.swagger.io` and the
@@ -66,7 +92,7 @@ ai-test-automation/
 │       │   └── BaseConfig.java          # Typed constants (URLs, timeouts, keys)
 │       ├── http/
 │       │   ├── ApiClient.java           # RestAssured wrapper — instantiable
-│       │   ├── ApiClientFactory.java    # SOLID ISP — forPrimaryApi(), forWireMock(port), forFhirApi()
+│       │   ├── ApiClientFactory.java    # Static factory methods — forPrimaryApi(), forWireMock(port), forFhirApi()
 │       │   ├── AsyncApiClient.java      # Async polling — pollUntil, pollUntilTerminal, pollWithBackoff
 │       │   └── AuthHelper.java          # Bearer / API key / Basic auth
 │       ├── assertions/
@@ -265,7 +291,7 @@ All settings are controlled by environment variables (highest priority) or
 ### CRTP — Curiously Recurring Template Pattern
 
 Both `TestDataFactory` and `ResponseValidator` use CRTP for type-safe
-inheritance — the same pattern used at Google and Meta. Every method returns
+inheritance: each base class takes its own subclass as a type parameter. Every method returns
 the concrete subclass type, enabling full fluent chaining across the hierarchy.
 
 Adding a method to the base class instantly propagates to ALL capstone
@@ -304,10 +330,11 @@ Map<String, Object> pet = PetTestDataFactory.create()
 
 ---
 
-### ApiClientFactory — SOLID Interface Segregation
+### ApiClientFactory — Static Factory Methods
 
-Each test class gets exactly the client it needs. No test is forced to
-use a client configured for another server.
+One static method per target server, each returning an `ApiClient`
+configured for that server's base URL. A test calls the method for the
+server it talks to; `forUrl()` covers any other URL.
 
 ```java
 // PetStore — primary API
@@ -366,10 +393,11 @@ The `TestGenerator` class reads an OpenAPI spec and writes Java test classes aut
 export LLM_API_KEY=your_key_here
 
 # Run the generator against the PetStore spec
-mvn exec:java \
+./mvnw compile exec:java \
   -pl shared \
+  -Dexec.classpathScope=compile \
   -Dexec.mainClass="com.aitesting.shared.ai.TestGeneratorRunner" \
-  -Dexec.args="api/src/test/resources/petstore-openapi.json petstore"
+  -Dexec.args="https://petstore.swagger.io/v2/swagger.json petstore"
 ```
 
 Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<project>/` (package `com.aitesting.api.aigenerated.<project>`).
@@ -399,7 +427,7 @@ Nine pages of architecture documentation:
 | Page | Description |
 |---|---|
 | [Framework Architecture](../../wiki/Framework-Architecture) | Design patterns, CRTP mechanics, debug walkthrough |
-| [ApiClientFactory](../../wiki/ApiClientFactory) | SOLID ISP — multi-server support, WireMock integration |
+| [ApiClientFactory](../../wiki/ApiClientFactory) | Static factory methods — one configured client per server, WireMock integration |
 | [AsyncApiClient](../../wiki/AsyncApiClient) | Polling strategies, timeout guidance, industry use cases |
 | [Alternative Design Patterns](../../wiki/Alternative-Design-Patterns) | CRTP vs Delegation — full comparison |
 | [Healthcare Industry Guide](../../wiki/Healthcare-Industry) | FHIR R4, HIPAA, async prior auth, 30 tests |
