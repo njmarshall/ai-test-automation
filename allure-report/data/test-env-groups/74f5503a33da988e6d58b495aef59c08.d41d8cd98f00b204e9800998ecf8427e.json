@@ -1,1 +1,1 @@
-{"id":"74f5503a33da988e6d58b495aef59c08.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.UserTests.deleteUser_notFound","name":"deleteUser_notFound","status":"passed","testResultsByEnv":{"default":"c56bcdfd483055f5190e999e66556f54"}}
+{"id":"74f5503a33da988e6d58b495aef59c08.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.UserTests.deleteUser_notFound","name":"deleteUser_notFound","status":"passed","testResultsByEnv":{"default":"5b25908916701497c428b8e0a7eb2274"}}

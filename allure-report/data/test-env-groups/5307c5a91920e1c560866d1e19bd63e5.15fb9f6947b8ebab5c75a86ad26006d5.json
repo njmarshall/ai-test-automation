@@ -1,1 +1,1 @@
-{"id":"5307c5a91920e1c560866d1e19bd63e5.15fb9f6947b8ebab5c75a86ad26006d5","fullName":"com.aitesting.insurance.api.QuoteTests.getQuoteById_notFound_returns404","name":"getQuoteById_notFound_returns404","status":"passed","testResultsByEnv":{"default":"4f7692ac0d5e4201cd653eea2e82a78e"}}
+{"id":"5307c5a91920e1c560866d1e19bd63e5.15fb9f6947b8ebab5c75a86ad26006d5","fullName":"com.aitesting.insurance.api.QuoteTests.getQuoteById_notFound_returns404","name":"getQuoteById_notFound_returns404","status":"passed","testResultsByEnv":{"default":"777a68890f078fa4c14824425a9e8e97"}}
