@@ -39,6 +39,7 @@ Details are in [ONCHANGE.md](ONCHANGE.md) and the linked pull requests.
 | WireMock is safe for parallel test classes | Each WireMock class now starts its own server on a free port. With the 5 WireMock classes forced to overlap, the old shared server on port 8089 failed with `Failed to bind to /0.0.0.0:8089` 16 times (4 fail, 35 skipped); the new code passed 43/43 in 3 runs in a row. The gate (88 tests at the time) went from about 81s to about 30s. | [#27](https://github.com/njmarshall/ai-test-automation/pull/27), [WireMockHelper.java](api/src/test/java/com/aitesting/util/api/WireMockHelper.java) |
 | Credentials never reach the public report | With fake values, the bearer token and the `api_key` were each in 21 of 59 Allure attachment files before the fix, and in 0 after. `ApiClientAllureRedactionTest` fails if the masking call is removed. | [#31](https://github.com/njmarshall/ai-test-automation/pull/31), [ApiClientAllureRedactionTest.java](shared/src/test/java/com/aitesting/shared/http/ApiClientAllureRedactionTest.java), [screenshot](docs/images/allure3-http-exchange-api-key-masked.png) |
 | Playwright page waits are real | A selector was broken on purpose: all 8 Swagger UI Playwright tests failed with a clear `Timeout 10000ms exceeded ... waiting for locator(...) to be visible`. | [#30](https://github.com/njmarshall/ai-test-automation/pull/30), [BasePage.java](api/src/test/java/com/aitesting/ui/BasePage.java) |
+| The PetStore gate runs against the local Docker image, not the public site | CI run 47688901064 ([#35](https://github.com/njmarshall/ai-test-automation/pull/35)): the runner pulled `swaggerapi/petstore:1.0.9@sha256:0e1dfe75…`, the wait step logged `PetStore container is up at http://localhost:8080/v2/store/inventory`, and 52 Allure HTTP exchange files name `http://localhost:8080/v2/...` while 0 name `petstore.swagger.io`. Gate 72/72; the Live PetStore job ran 29/29 against the public site. With `BASE_URL` pointed at a closed port (`localhost:59999`), all 29 PetStore tests failed in 1.1s with `java.net.ConnectException: Connection refused`, with no hang. | [ci.yml](.github/workflows/ci.yml) |
 | Tests can fail when they should | A script runs the old and new versions of `PetTests#getPetById_notFound` against a local PetStore stub, once in a buggy mode (a deleted pet still returns 200) and once in a correct mode (404). It reports PASSED or FAILED only when the Surefire report shows the test really ran, and NOT VERIFIED otherwise. Run on 2026.12.05: against the buggy stub the old test PASSED (it missed the defect) and the new test FAILED (`Expected: <404> but: was <200>`); against the correct stub both passed. | [scripts/article19_proof.sh](scripts/article19_proof.sh) |
 | AI generated tests are checked before they are accepted | `TestGenerator` rejects a whole reply cut off at `max_tokens`. Each class must have the exact expected package line, at least one `@Test` and a valid public class name. It is rejected if it uses `nonExistentId()`, `dependsOnMethods` or `priority =`, or accepts two status codes joined by `\|\|`. It must then compile in memory against the real framework classes. Rejections are logged with the reason, and the runner exits 3 if nothing was accepted. | [TestGenerator.java](shared/src/main/java/com/aitesting/shared/ai/TestGenerator.java), [JavaCompileCheck.java](shared/src/main/java/com/aitesting/shared/ai/JavaCompileCheck.java), [TestGeneratorTest.java](shared/src/test/java/com/aitesting/shared/ai/TestGeneratorTest.java) |
 
@@ -48,7 +49,7 @@ Details are in [ONCHANGE.md](ONCHANGE.md) and the linked pull requests.
 
 | Capstone | Tests | Status | Server |
 |---|---|---|---|
-| **PetStore** | 29 | ✅ Passing | Live Swagger API |
+| **PetStore** | 29 | ✅ Passing | Official PetStore Docker image in CI (gate); public site in a non-blocking drift check |
 | **Insurance** | 28 | ✅ Passing | WireMock |
 | **Healthcare FHIR R4** | 30 | ✅ Passing (15 WireMock in the gate, 15 live in a non-blocking job) | HAPI FHIR + WireMock |
 | **PetStore UI (Playwright)** | 8 | ✅ Passing (non-blocking job) | Playwright + Chromium |
@@ -64,7 +65,10 @@ The `shared` library adds 71 unit tests (JUnit 5), run in their own CI job, for 
 | **Shared unit tests** | `shared` module, JUnit 5 | 71 | Yes |
 | **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
+| **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 29 | No (`continue-on-error`) |
 | **UI E2E** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests, PetStoreSeleniumTests, PetStoreUITests) | 28 | No (`continue-on-error`) |
+
+**Why the PetStore gate uses a Docker image:** the gate should only fail for our code. The 29 PetStore API tests used to call the public `petstore.swagger.io`, a shared demo server that anyone can write to and that can be slow or down. The gate now runs them against the official `swaggerapi/petstore` image (pinned by tag and digest) as a CI service container on `localhost:8080`. The same tests still run against the public site in the non-blocking `Live PetStore` job, so drift between the site and the image shows up there without blocking a merge.
 
 **Why live tests are separate:** PatientTests and EncounterTests call the public
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
@@ -272,7 +276,7 @@ All settings are controlled by environment variables (highest priority) or
 
 | Variable | Default | Description |
 |---|---|---|
-| `BASE_URL` | `https://petstore.swagger.io/v2` | Primary API base URL |
+| `BASE_URL` | `https://petstore.swagger.io/v2` | Primary API base URL (the CI gate sets `http://localhost:8080/v2`, the PetStore service container) |
 | `REQUEST_TIMEOUT_MS` | `10000` | HTTP timeout in ms |
 | `RESPONSE_TIME_SLA_MS` | `3000` | Max acceptable response time |
 | `API_KEY` | *(blank)* | API key header value |
@@ -409,12 +413,13 @@ Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<projec
 Every push to `main` or `develop`:
 
 1. Builds the `shared` library
-2. Runs the 72-test gate (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR and UI tests are excluded
+2. Starts the official `swaggerapi/petstore` image (pinned by tag and digest) as a service container, waits up to 60s for it, and runs the 72-test gate with `BASE_URL=http://localhost:8080/v2` (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR and UI tests are excluded
 3. Generates an Allure HTML report
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days
 6. Runs the 15 live FHIR tests in a separate `live-fhir-tests` job with `continue-on-error: true`, so a slow public server never fails the build
-7. Runs the 28 UI E2E tests (group `ui-live`, headless: 12 SauceDemo + 16 PetStore Swagger UI) in the `UI E2E (non-blocking)` job with `continue-on-error: true`, and uploads failure screenshots
+7. Runs the 29 PetStore API tests against the public `petstore.swagger.io` in the `Live PetStore (non-blocking)` job with `continue-on-error: true`, to catch drift between the public site and the Docker image
+8. Runs the 28 UI E2E tests (group `ui-live`, headless: 12 SauceDemo + 16 PetStore Swagger UI) in the `UI E2E (non-blocking)` job with `continue-on-error: true`, and uploads failure screenshots
 
 Allure report: `https://njmarshall.github.io/ai-test-automation/allure-report/`
 
