@@ -1,0 +1,11 @@
+=== DELETE /user/irahammes ===
+Status: 200
+Time: 5ms
+Content-Type: application/json
+
+Body:
+{
+    "code": 200,
+    "type": "unknown",
+    "message": "irahammes"
+}
