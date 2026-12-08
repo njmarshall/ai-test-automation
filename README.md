@@ -81,7 +81,9 @@ create, which would let the gate cover Patient create without the public server.
 third-party page: the PetStore Swagger UI at `petstore.swagger.io` and the
 SauceDemo shop. Their load times and outages are outside our control (the Swagger
 UI tests have timed out waiting for page elements in otherwise green runs), so
-they run in the non-blocking `UI E2E (non-blocking)` job, not the gate.
+they run in the non-blocking `UI E2E (non-blocking)` job, not the gate. See the
+[UI Test Architecture](../../wiki/UI-Test-Architecture) wiki page for the layout
+and the `ui-shared/` roadmap.
 
 ---
 
