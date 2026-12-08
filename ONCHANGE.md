@@ -608,3 +608,16 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * CI proof, run 47688901064 (PR #35): the runner pulled the pinned digest; the wait step logged `PetStore container is up at http://localhost:8080/v2/store/inventory after 1s`; gate 72 run, 0 failures, 0 skipped, no reruns; 52 Allure HTTP exchange files name `http://localhost:8080/v2/...` and 0 name `petstore.swagger.io`. Live PetStore job: 29 run, 0 failures.
 * Fail-fast proof (local, JDK 17): `BASE_URL=http://localhost:59999/v2` (nothing listening) with `-Dtest=PetTests,StoreTests,UserTests`: 29 run, 29 failures, every one `java.net.ConnectException: Connection refused`, suite time 1.1s, no hang.
 * Tests that behaved differently against the image: none. All 29 pass on both servers. No assertion was changed.
+
+## 2026.12.07
+
+### Merged: Dependabot PR #36 (maven-minor-patch group)
+
+* Bumps: `allure-bom` 3.1.1 to 3.2.0, Playwright 1.65.1 to 1.65.2.
+* Merged after checking the CI logs: `ApiClientAllureRedactionTest` 1/1, shared 71, gate 72, Live PetStore 29, UI E2E 28, all 0 failures.
+
+### Docs: wiki updates
+
+* `f3205be`: ApiClientFactory page says static factory methods (not ISP) and shows the PR #27 WireMock pattern.
+* `1969038`: UI-Test-Architecture page updated to current code and published.
+* README: wiki table gains the UI Test Architecture row ("Ten pages"), and the "Why UI tests are separate" paragraph links to it.
