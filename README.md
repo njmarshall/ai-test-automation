@@ -427,7 +427,7 @@ Allure report: `https://njmarshall.github.io/ai-test-automation/allure-report/`
 
 ## Wiki
 
-Nine pages of architecture documentation:
+Ten pages of architecture documentation:
 
 | Page | Description |
 |---|---|
@@ -439,6 +439,7 @@ Nine pages of architecture documentation:
 | [Insurance Industry Guide](../../wiki/Insurance-Industry) | Quote, policy, claims, async adjudication, 28 tests |
 | [How to Add a New Industry](../../wiki/How-To-Add-New-Industry) | Step-by-step playbook for any new capstone |
 | [IntelliJ Setup](../../wiki/IntelliJ-Setup-and-Debugging) | Open project, run tests, debug walkthrough |
+| [UI Test Architecture](../../wiki/UI-Test-Architecture) | Selenium + Playwright layout, per-thread factories, non-blocking UI job, ui-shared/ roadmap |
 
 ---
 
