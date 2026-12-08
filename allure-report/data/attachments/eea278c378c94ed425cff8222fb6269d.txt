@@ -1,0 +1,11 @@
+=== PUT /user/josephhills ===
+Status: 200
+Time: 3ms
+Content-Type: application/json
+
+Body:
+{
+    "code": 200,
+    "type": "unknown",
+    "message": "937805"
+}
