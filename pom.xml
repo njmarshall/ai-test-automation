@@ -42,7 +42,7 @@
              mvn -pl api allure:report -Dallure.report.version=2.46.2
              Dependabot does not update it (it is only plugin configuration,
              not a dependency), so bump it by hand. -->
-        <allure.version>3.1.1</allure.version>
+        <allure.version>3.2.0</allure.version>
         <allure.report.version>3.33.0</allure.report.version>
         <jackson.version>2.23.0</jackson.version>
         <javafaker.version>1.0.2</javafaker.version>
