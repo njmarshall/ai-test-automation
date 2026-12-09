@@ -624,6 +624,15 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 
 ## 2026.12.08
 
+### Docs: README "AI quality pillars" table
+
+* Added after "Engineering evidence": a table with Evaluation, Guardrails, Observability and Orchestration, what this Java repo has for each, and a link to the matching folder in the Python repo.
+* Evaluation: not built here. The 50%, 75% and 87.5% pass rates are the hand-counted runs from 2026.11.22, 2026.11.24 and 2026.11.25 (24 generated tests each).
+* Guardrails: partial. `TestGenerator` output checks and the in-memory compile check, plus credential masking in the Allure report (#31). No input guard on the LLM prompt.
+* Observability: not built here yet (generator run metrics are in a separate PR; this row is to be updated when that merges).
+* Orchestration: not built here.
+* Links checked with `gh api` against `njmarshall/ai-test-automation-python` on `main` today: `shared/evaluation` (fhir_test_evaluator.py), `shared/guardrails` (input_guard.py, output_guard.py), `shared/observability` (ai_observer.py, llm_cost.py), `shared/agent` (6 agent files) all exist.
+
 ### Added: generator run metrics (Observability)
 
 * What: `TestGenerator` records every LLM call (`GenerationMetrics.Call`): OpenAPI tag (null when the whole spec is sent), model, input and output tokens, latency in ms, stop reason, accepted and rejected blocks, and one reason per rejection. Reason codes: `max_tokens`, `no_code_blocks`, `no_closing_fence`, `wrong_package`, `no_test_annotation`, `no_class_name`, `forbidden_pattern`, `does_not_compile`, each with the same detail text that is logged.
@@ -634,4 +643,4 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Fail proof: `totalInputTokens()` was changed to skip the first call. `GenerationMetricsTest`: 6 run, 3 failures (`totalsAddUp` expected 6000 but was 5000; `costCorrect_whenPricesSet` expected 0.15438 but was 0.15138; `runMetricsJson_hasRowsAndTotals`). Restored; 6 of 6 pass.
 * CI: the `generate-tests` upload step also uploads `target/ai-generation/run-metrics.json`, and now runs with `if: always()` so the metrics are kept when no test is accepted. With two paths, files in the artifact keep their paths from the repo root (`api/src/test/java/...`, `target/ai-generation/...`). Not run in CI: the job only runs on `workflow_dispatch` and calls the paid API.
 * Result (JDK 17): `./mvnw clean verify` passed. Shared 77 run (71 + 6), API gate 72 run, 0 failures, 0 skipped.
-* README: one line in "AI Test Generation" about `run-metrics.json`. The "AI quality pillars" Observability row (PR #38) is not changed here, because #38 is not merged yet.
+* README: one line in "AI Test Generation" about `run-metrics.json`.

@@ -45,6 +45,21 @@ Details are in [ONCHANGE.md](ONCHANGE.md) and the linked pull requests.
 
 ---
 
+## AI quality pillars
+
+Where this Java repo stands on four parts of AI quality work. The Python port is further along; the last column links to its code.
+
+| Pillar | In this Java repo | Where the full version lives |
+|---|---|---|
+| Evaluation | Not built yet here. Pass rates of generated tests so far were measured by hand: 12/24 (50%), 18/24 (75%), 21/24 (87.5%) over three runs (see [ONCHANGE.md](ONCHANGE.md), 2026.11.22 to 2026.11.25). | [shared/evaluation](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/evaluation) |
+| Guardrails | Partial. `TestGenerator` checks each reply (cut-off replies, package line, `@Test`, banned patterns) and compiles it in memory before accepting it. Credentials are masked in the public Allure report ([#31](https://github.com/njmarshall/ai-test-automation/pull/31)). There is no input guard on the LLM prompt yet. | [shared/guardrails](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/guardrails) |
+| Observability | Partial. Each AI test generation run writes `target/ai-generation/run-metrics.json`: tokens, latency, stop reason, accepted and rejected classes with a reason code, and cost when `LLM_*_PRICE_PER_MTOK` are set (#39). No trend or drift tracking across runs yet. | [shared/observability](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/observability) |
+| Orchestration | Not built here. | [shared/agent](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/agent) |
+
+Python repo: [github.com/njmarshall/ai-test-automation-python](https://github.com/njmarshall/ai-test-automation-python)
+
+---
+
 ## Test Results
 
 | Capstone | Tests | Status | Server |
