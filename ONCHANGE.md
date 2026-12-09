@@ -621,3 +621,14 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * `f3205be`: ApiClientFactory page says static factory methods (not ISP) and shows the PR #27 WireMock pattern.
 * `1969038`: UI-Test-Architecture page updated to current code and published.
 * README: wiki table gains the UI Test Architecture row ("Ten pages"), and the "Why UI tests are separate" paragraph links to it.
+
+## 2026.12.08
+
+### Docs: README "AI quality pillars" table
+
+* Added after "Engineering evidence": a table with Evaluation, Guardrails, Observability and Orchestration, what this Java repo has for each, and a link to the matching folder in the Python repo.
+* Evaluation: not built here. The 50%, 75% and 87.5% pass rates are the hand-counted runs from 2026.11.22, 2026.11.24 and 2026.11.25 (24 generated tests each).
+* Guardrails: partial. `TestGenerator` output checks and the in-memory compile check, plus credential masking in the Allure report (#31). No input guard on the LLM prompt.
+* Observability: not built here yet (generator run metrics are in a separate PR; this row is to be updated when that merges).
+* Orchestration: not built here.
+* Links checked with `gh api` against `njmarshall/ai-test-automation-python` on `main` today: `shared/evaluation` (fhir_test_evaluator.py), `shared/guardrails` (input_guard.py, output_guard.py), `shared/observability` (ai_observer.py, llm_cost.py), `shared/agent` (6 agent files) all exist.
