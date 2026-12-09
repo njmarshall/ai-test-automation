@@ -12,9 +12,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -46,6 +49,9 @@ import java.util.stream.Collectors;
  * Blocks that use patterns removed by hand from earlier generated tests are
  * rejected before compiling ({@link #forbiddenPatternReason(String)}):
  * nonExistentId(), dependsOnMethods / priority =, and status codes joined by ||.
+ *
+ * Every LLM call is recorded in {@link #metrics()} (tag, model, tokens, latency,
+ * stop reason, accepted and rejected blocks with reasons).
  */
 public class TestGenerator {
 
@@ -114,6 +120,10 @@ public class TestGenerator {
     private final JavaCompileCheck compileCheck;
     private final int maxTokens;
     private final int maxTestsPerClass;
+    private final GenerationMetrics metrics = new GenerationMetrics();
+
+    /** Clock for call latency; unit tests replace it to get fixed latencies. */
+    LongSupplier nanoClock = System::nanoTime;
 
     /** Production constructor: real Anthropic client, output folder from {@link BaseConfig#AI_OUTPUT_DIR}. */
     public TestGenerator() {
@@ -169,6 +179,11 @@ public class TestGenerator {
                 + "Do not write near-duplicate tests.").formatted(maxTestsPerClass);
     }
 
+    /** Metrics for every LLM call this generator has made. */
+    public GenerationMetrics metrics() {
+        return metrics;
+    }
+
     /** The package generated classes must declare; matches the folder they are written to. */
     static String expectedPackage(String projectName) {
         return "com.aitesting.api.aigenerated." + projectName;
@@ -206,7 +221,7 @@ public class TestGenerator {
             // Not JSON, or no paths: send the whole spec in one request, as before.
             log.info("Calling LLM API to generate tests for project: {}", projectName);
             return generateOnce(buildPrompt(specContent, projectName, null), projectName,
-                    "project '" + projectName + "'", RAW_RESPONSE_FILE);
+                    "project '" + projectName + "'", RAW_RESPONSE_FILE, null);
         }
 
         log.info("Spec has {} tag group(s): {}", groups.size(),
@@ -217,7 +232,7 @@ public class TestGenerator {
                     group.tag(), group.pathCount(), group.className());
             GenerationResult result = generateOnce(buildPrompt(group.specJson(), projectName, group),
                     projectName, "tag '" + group.tag() + "'",
-                    "llm-raw-response-" + group.fileSafeTag() + ".txt");
+                    "llm-raw-response-" + group.fileSafeTag() + ".txt", group.tag());
             total = total.plus(result);
         }
         log.info("TestGenerator complete for project '{}' — {} group(s), {} block(s) accepted, {} rejected",
@@ -225,10 +240,25 @@ public class TestGenerator {
         return total;
     }
 
-    /** One model request: call, check the reply, write accepted classes. */
-    private GenerationResult generateOnce(String prompt, String projectName, String label, String rawFile)
+    /** One model request: call, check the reply, write accepted classes, record metrics. */
+    private GenerationResult generateOnce(String prompt, String projectName, String label, String rawFile,
+                                          String tag) throws IOException {
+        LlmRequest request = new LlmRequest(null, prompt, BaseConfig.LLM_MODEL, maxTokens);
+        long start = nanoClock.getAsLong();
+        LlmResponse response = callLlm(request);
+        long latencyMs = TimeUnit.NANOSECONDS.toMillis(nanoClock.getAsLong() - start);
+
+        List<GenerationMetrics.Rejection> rejections = new ArrayList<>();
+        GenerationResult result = checkAndWrite(response, projectName, label, rawFile, rejections);
+        metrics.record(new GenerationMetrics.Call(tag, request.model(), response.inputTokens(),
+                response.outputTokens(), latencyMs, response.stopReason(),
+                result.accepted(), result.rejected(), rejections));
+        return result;
+    }
+
+    private GenerationResult checkAndWrite(LlmResponse response, String projectName, String label,
+                                           String rawFile, List<GenerationMetrics.Rejection> rejections)
             throws IOException {
-        LlmResponse response = callLlm(prompt);
         String llmResponse = response.text() == null ? "" : response.text();
         log.debug("LLM response for {} received ({} chars, stop_reason={}, input_tokens={}, output_tokens={})",
                 label, llmResponse.length(), response.stopReason(),
@@ -239,10 +269,12 @@ public class TestGenerator {
                     + "No test classes written; raw response saved for review.", label, response.outputTokens());
             writeRawResponse(llmResponse, projectName, rawFile);
             log.info("Result for {}: 0 block(s) accepted, 1 rejected", label);
+            rejections.add(new GenerationMetrics.Rejection(GenerationMetrics.MAX_TOKENS,
+                    "reply cut off at " + response.outputTokens() + " output tokens"));
             return new GenerationResult(0, 1);
         }
 
-        return extractAndWriteJavaFiles(llmResponse, projectName, label, rawFile);
+        return extractAndWriteJavaFiles(llmResponse, projectName, label, rawFile, rejections);
     }
 
     // ── Prompt engineering ────────────────────────────────────────────────────
@@ -294,8 +326,7 @@ public class TestGenerator {
 
     // ── LLM call ──────────────────────────────────────────────────────────────
 
-    private LlmResponse callLlm(String prompt) throws IOException {
-        LlmRequest request = new LlmRequest(null, prompt, BaseConfig.LLM_MODEL, maxTokens);
+    private LlmResponse callLlm(LlmRequest request) throws IOException {
         try {
             return client.complete(request);
         } catch (UncheckedIOException e) {
@@ -310,13 +341,17 @@ public class TestGenerator {
      * and writes the accepted ones to disk.
      */
     private GenerationResult extractAndWriteJavaFiles(String llmResponse, String projectName,
-                                                      String label, String rawFile) throws IOException {
+                                                      String label, String rawFile,
+                                                      List<GenerationMetrics.Rejection> rejections)
+            throws IOException {
         String[] parts = llmResponse.split("```java");
 
         if (parts.length < 2) {
             log.warn("LLM response for {} contained no Java code blocks. Raw response saved for review.", label);
             writeRawResponse(llmResponse, projectName, rawFile);
             log.info("Result for {}: 0 block(s) accepted, 1 rejected", label);
+            rejections.add(new GenerationMetrics.Rejection(GenerationMetrics.NO_CODE_BLOCKS,
+                    "reply contained no ```java block"));
             return new GenerationResult(0, 1);
         }
 
@@ -328,14 +363,17 @@ public class TestGenerator {
             int end = block.indexOf("```");
             if (end == -1) {
                 log.warn("Skipped code block {} for {}: no closing ``` fence", i, label);
+                rejections.add(new GenerationMetrics.Rejection(GenerationMetrics.NO_CLOSING_FENCE,
+                        "block " + i + ": no closing ``` fence"));
                 rejected++;
                 continue;
             }
 
             String javaCode = block.substring(0, end).trim();
-            String reason = rejectionReason(javaCode, expectedPackageLine);
+            GenerationMetrics.Rejection reason = rejectionReason(javaCode, expectedPackageLine);
             if (reason != null) {
-                log.warn("Skipped code block {} for {}: {}", i, label, reason);
+                log.warn("Skipped code block {} for {}: {}", i, label, reason.detail());
+                rejections.add(new GenerationMetrics.Rejection(reason.reason(), "block " + i + ": " + reason.detail()));
                 rejected++;
                 continue;
             }
@@ -359,29 +397,31 @@ public class TestGenerator {
         return new GenerationResult(accepted, rejected);
     }
 
-    /** Returns why a code block must be skipped, or null if it is acceptable. */
-    private String rejectionReason(String javaCode, String expectedPackageLine) {
+    /** Returns why a code block must be skipped (code and detail), or null if it is acceptable. */
+    private GenerationMetrics.Rejection rejectionReason(String javaCode, String expectedPackageLine) {
         String packageLine = extractPackageLine(javaCode);
         if (!expectedPackageLine.equals(packageLine)) {
-            return "package line is '" + packageLine + "', expected '" + expectedPackageLine + "'";
+            return new GenerationMetrics.Rejection(GenerationMetrics.WRONG_PACKAGE,
+                    "package line is '" + packageLine + "', expected '" + expectedPackageLine + "'");
         }
         if (!TEST_ANNOTATION.matcher(javaCode).find()) {
-            return "no @Test annotation";
+            return new GenerationMetrics.Rejection(GenerationMetrics.NO_TEST_ANNOTATION, "no @Test annotation");
         }
         String className = extractClassName(javaCode);
         if (className == null) {
-            return "no public class name found";
+            return new GenerationMetrics.Rejection(GenerationMetrics.NO_CLASS_NAME, "no public class name found");
         }
         String patternReason = forbiddenPatternReason(javaCode);
         if (patternReason != null) {
-            return patternReason;
+            return new GenerationMetrics.Rejection(GenerationMetrics.FORBIDDEN_PATTERN, patternReason);
         }
         List<Diagnostic<? extends JavaFileObject>> errors = compileCheck.errors(className, javaCode);
         if (!errors.isEmpty()) {
             Diagnostic<? extends JavaFileObject> first = errors.get(0);
             // javac messages span several lines ("cannot find symbol\n  symbol: ..."); keep them on one log line
             String message = first.getMessage(Locale.ROOT).strip().replaceAll("\\s*\\R\\s*", "; ");
-            return "does not compile: line " + first.getLineNumber() + ": " + message;
+            return new GenerationMetrics.Rejection(GenerationMetrics.DOES_NOT_COMPILE,
+                    "does not compile: line " + first.getLineNumber() + ": " + message);
         }
         return null;
     }

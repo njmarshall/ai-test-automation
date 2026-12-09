@@ -334,10 +334,16 @@ jobs:
             -Dexec.mainClass="com.aitesting.shared.ai.TestGeneratorRunner" \
             -Dexec.args="https://petstore.swagger.io/v2/swagger.json petstore"
 
-      - name: Upload generated tests for review
+      # always(): run-metrics.json matters most when the runner exits 3
+      # (nothing accepted). Two paths, so the artifact keeps them relative to
+      # the repo root: api/src/test/java/... and target/ai-generation/...
+      - name: Upload generated tests and run metrics for review
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ai-generated-tests
-          path: api/src/test/java/com/aitesting/api/aigenerated/
+          path: |
+            api/src/test/java/com/aitesting/api/aigenerated/
+            target/ai-generation/run-metrics.json
           if-no-files-found: warn
           retention-days: 14

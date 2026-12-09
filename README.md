@@ -408,6 +408,8 @@ export LLM_API_KEY=your_key_here
 
 Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<project>/` (package `com.aitesting.api.aigenerated.<project>`).
 
+Each run also writes `target/ai-generation/run-metrics.json`: one row per LLM call (OpenAPI tag, model, input and output tokens, latency, stop reason, accepted and rejected classes with the reason) and totals; cost is filled in only when `LLM_INPUT_PRICE_PER_MTOK` and `LLM_OUTPUT_PRICE_PER_MTOK` (USD per million tokens) are set, otherwise it is `null`.
+
 ---
 
 ## CI/CD
