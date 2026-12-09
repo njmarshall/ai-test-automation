@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -40,6 +41,13 @@ import java.util.function.Supplier;
  *
  * Environment variables required:
  *   LLM_API_KEY  — your Anthropic (or OpenAI) API key
+ *
+ * Optional, for cost in run-metrics.json (USD per million tokens):
+ *   LLM_INPUT_PRICE_PER_MTOK, LLM_OUTPUT_PRICE_PER_MTOK
+ *
+ * At the end of every run that created a generator, per-call metrics and
+ * totals are written to target/ai-generation/run-metrics.json
+ * ({@link GenerationMetrics}) and a summary is logged.
  *
  * Exit codes: 0 at least one test accepted, 1 I/O or unexpected error,
  * 2 configuration error, 3 no generated test accepted.
@@ -69,6 +77,15 @@ public class TestGeneratorRunner {
      * @param generatorFactory creates the generator (unit tests pass one with a fake client)
      */
     static int run(String[] args, Supplier<TestGenerator> generatorFactory) {
+        return run(args, generatorFactory, Paths.get(GenerationMetrics.DEFAULT_FILE), System::getenv);
+    }
+
+    /**
+     * @param metricsFile where run-metrics.json is written
+     * @param env         environment lookup for the price variables
+     */
+    static int run(String[] args, Supplier<TestGenerator> generatorFactory, Path metricsFile,
+                   Function<String, String> env) {
         String specSource;
         String projectName;
 
@@ -92,11 +109,12 @@ public class TestGeneratorRunner {
         log.info("Using max_tokens={}", BaseConfig.LLM_MAX_TOKENS);
         log.info("Max tests per class: {}", BaseConfig.LLM_MAX_TESTS_PER_CLASS);
 
+        TestGenerator generator = null;
         try {
             String specContent = loadSpec(specSource);
             log.info("Spec loaded ({} chars)", specContent.length());
 
-            TestGenerator generator = generatorFactory.get();
+            generator = generatorFactory.get();
             GenerationResult result = generator.generateFromSpecString(specContent, projectName);
 
             log.info("=== Generation complete: {} accepted, {} rejected ===",
@@ -119,6 +137,24 @@ public class TestGeneratorRunner {
         } catch (Exception e) {
             log.error("Unexpected error: {}", e.getMessage(), e);
             return 1;
+
+        } finally {
+            if (generator != null) {
+                writeMetrics(generator.metrics(), projectName, metricsFile, env);
+            }
+        }
+    }
+
+    /** Logs the summary and writes run-metrics.json; a write failure is logged, never fatal. */
+    private static void writeMetrics(GenerationMetrics metrics, String projectName, Path file,
+                                     Function<String, String> env) {
+        LlmPrices prices = LlmPrices.fromEnv(env);
+        log.info(metrics.summary(prices));
+        try {
+            metrics.write(file, projectName, prices);
+            log.info("Run metrics written: {}", file.toAbsolutePath());
+        } catch (IOException e) {
+            log.warn("Could not write run metrics to {}: {}", file.toAbsolutePath(), e.getMessage());
         }
     }
 

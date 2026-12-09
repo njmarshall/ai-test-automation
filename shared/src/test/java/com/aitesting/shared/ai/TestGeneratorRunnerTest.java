@@ -53,7 +53,8 @@ class TestGeneratorRunnerTest {
         TestGeneratorTest.FakeLlmClient client =
                 new TestGeneratorTest.FakeLlmClient(new LlmResponse(replyText, "end_turn", 1, 1));
         Path out = tempDir.resolve("out");
-        return TestGeneratorRunner.run(args(), () -> new TestGenerator(client, out));
+        return TestGeneratorRunner.run(args(), () -> new TestGenerator(client, out),
+                tempDir.resolve("run-metrics.json"), name -> null);
     }
 
     private boolean logged(String message) {
