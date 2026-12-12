@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.petstore.api.PetTests" tests="2" errors="0" skipped="0" failures="1">
+  <testcase name="createPet_happyPath" classname="com.aitesting.petstore.api.PetTests" time="0.4"/>
+  <testcase name="getPetById_notFound" classname="com.aitesting.petstore.api.PetTests" time="0.4">
+    <failure message="boom" type="java.lang.AssertionError">boom</failure>
+  </testcase>
+</testsuite>

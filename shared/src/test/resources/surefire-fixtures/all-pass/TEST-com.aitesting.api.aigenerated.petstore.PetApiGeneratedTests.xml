@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" tests="2" errors="0" skipped="0" failures="0">
+  <properties>
+  </properties>
+  <testcase name="createPet_returns200" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.4"/>
+  <testcase name="getPet_notFound_returns404" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.2"/>
+</testsuite>

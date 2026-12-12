@@ -51,7 +51,7 @@ Where this Java repo stands on four parts of AI quality work. The Python port is
 
 | Pillar | In this Java repo | Where the full version lives |
 |---|---|---|
-| Evaluation | Not built yet here. Pass rates of generated tests so far were measured by hand: 12/24 (50%), 18/24 (75%), 21/24 (87.5%) over three runs (see [ONCHANGE.md](ONCHANGE.md), 2026.11.22 to 2026.11.25). | [shared/evaluation](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/evaluation) |
+| Evaluation | Partial. After generation, the accepted tests are run and their pass rate is written to run-metrics.json ([#40](https://github.com/njmarshall/ai-test-automation/pull/40)). In CI they run against the private PetStore Docker server. A pass rate alone cannot show that a test is able to fail; no mutation check yet. | [shared/evaluation](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/evaluation) |
 | Guardrails | Partial. `TestGenerator` checks each reply (cut-off replies, package line, `@Test`, banned patterns) and compiles it in memory before accepting it. Credentials are masked in the public Allure report ([#31](https://github.com/njmarshall/ai-test-automation/pull/31)). There is no input guard on the LLM prompt yet. | [shared/guardrails](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/guardrails) |
 | Observability | Partial. Each AI test generation run writes `target/ai-generation/run-metrics.json`: tokens, latency, stop reason, accepted and rejected classes with a reason code, and cost when `LLM_*_PRICE_PER_MTOK` are set (#39). No trend or drift tracking across runs yet. | [shared/observability](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/observability) |
 | Orchestration | Not built here. | [shared/agent](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/agent) |
@@ -424,6 +424,10 @@ export LLM_API_KEY=your_key_here
 Generated files land in `api/src/test/java/com/aitesting/api/aigenerated/<project>/` (package `com.aitesting.api.aigenerated.<project>`).
 
 Each run also writes `target/ai-generation/run-metrics.json`: one row per LLM call (OpenAPI tag, model, input and output tokens, latency, stop reason, accepted and rejected classes with the reason) and totals; cost is filled in only when `LLM_INPUT_PRICE_PER_MTOK` and `LLM_OUTPUT_PRICE_PER_MTOK` (USD per million tokens) are set, otherwise it is `null`.
+
+To evaluate by execution, run only the generated package (`-Dtest` overrides the gate's `**/aigenerated/**` exclude; failures are recorded, not fatal): `./mvnw -pl api clean test -Dtest='com.aitesting.api.aigenerated.petstore.**' -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true`.
+
+Then `./mvnw exec:java -pl shared -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" -Dexec.args="petstore"` adds an `evaluation` block to `run-metrics.json` (run, passed, failed, errors, skipped and each failure per class, `pass_rate`, `evaluated_against` = `BASE_URL`); optional `EVAL_MIN_PASS_RATE` makes it exit 4 below that rate.
 
 ---
 

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests" tests="1" errors="0" skipped="0" failures="0">
+  <testcase name="inventory_returns200" classname="com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests" time="0.1"/>
+</testsuite>
