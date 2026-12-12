@@ -1,7 +1,7 @@
 # ai-test-automation
 
 > AI-powered API test automation framework in Java, with GitHub Actions CI on every push and pull request.
-> Three industry capstones · 186 tests (71 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
+> Three industry capstones · 208 tests (93 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
 
@@ -73,11 +73,11 @@ Python repo: [github.com/njmarshall/ai-test-automation-python](https://github.co
 | **SauceDemo UI (Playwright)** | 6 | ✅ Passing (non-blocking job) | Playwright + Chromium |
 | **Total** | **115** | **✅ 0 failures** | |
 
-The `shared` library adds 71 unit tests (JUnit 5), run in their own CI job, for 186 in all.
+The `shared` library adds 93 unit tests (JUnit 5), run in their own CI job, for 208 in all.
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Shared unit tests** | `shared` module, JUnit 5 | 71 | Yes |
+| **Shared unit tests** | `shared` module, JUnit 5 | 93 | Yes |
 | **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
 | **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 29 | No (`continue-on-error`) |
