@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.api.aigenerated.petstore2.PetTests" tests="1" errors="0" skipped="0" failures="0">
+  <!-- Package name starts with "petstore" but is a different project -->
+  <testcase name="createPet" classname="com.aitesting.api.aigenerated.petstore2.PetTests" time="0.4"/>
+</testsuite>

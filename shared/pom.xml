@@ -16,6 +16,12 @@
     <name>AI Test Automation - Shared Library</name>
     <description>Common utilities, HTTP client, assertions, data providers, and AI test generator</description>
 
+    <properties>
+        <!-- Default main class for exec:java. A property, not plugin configuration,
+             so -Dexec.mainClass=... can pick another one (GenerationEvaluationRunner). -->
+        <exec.mainClass>com.aitesting.shared.ai.TestGeneratorRunner</exec.mainClass>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.rest-assured</groupId>
@@ -112,14 +118,17 @@
                 mvn exec:java -pl shared \
                   -Dexec.mainClass="com.aitesting.shared.ai.TestGeneratorRunner" \
                   -Dexec.args="https://petstore.swagger.io/v2/swagger.json petstore"
+                and GenerationEvaluationRunner after the generated tests ran:
+                mvn exec:java -pl shared \
+                  -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" \
+                  -Dexec.args="petstore"
+                The main class comes from the exec.mainClass property above. Do not set
+                <mainClass> in <configuration>: it would override -Dexec.mainClass.
             -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.8.0</version>
-                <configuration>
-                    <mainClass>com.aitesting.shared.ai.TestGeneratorRunner</mainClass>
-                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.api.aigenerated.fhir.PatientGeneratedTests" tests="1" errors="0" skipped="0" failures="0">
+  <testcase name="readPatient" classname="com.aitesting.api.aigenerated.fhir.PatientGeneratedTests" time="0.4"/>
+</testsuite>

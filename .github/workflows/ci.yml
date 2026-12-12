@@ -298,6 +298,10 @@ jobs:
   # ── Optional: AI test generation job (runs on demand) ─────────────────────
   # Generated tests are uploaded as an artifact for human review and are
   # never pushed to main.
+  # Evaluation by execution: after generation, the accepted tests run against
+  # the same pinned PetStore container as build-and-test, and
+  # GenerationEvaluationRunner adds their pass rate to run-metrics.json under
+  # "evaluation". Failing generated tests never fail this job (no threshold yet).
   generate-tests:
     name: AI Test Generation
     runs-on: ubuntu-24.04    # pinned
@@ -305,6 +309,15 @@ jobs:
     needs: build-and-test
     permissions:
       contents: read
+
+    # Same image, tag and digest as build-and-test.
+    services:
+      petstore:
+        image: swaggerapi/petstore:1.0.9@sha256:0e1dfe750f42613c266e0edf78fa3f0247c04226fe028d5b98d21cb42eb64649
+        env:
+          SWAGGER_BASE_PATH: /v2
+        ports:
+          - 8080:8080
 
     steps:
       - uses: actions/checkout@v7
@@ -334,16 +347,63 @@ jobs:
             -Dexec.mainClass="com.aitesting.shared.ai.TestGeneratorRunner" \
             -Dexec.args="https://petstore.swagger.io/v2/swagger.json petstore"
 
+      - name: Wait for local PetStore server
+        run: |
+          url=http://localhost:8080/v2/store/inventory
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$url"; then
+              echo "PetStore container is up at $url after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::PetStore service container never answered at $url within 60s (check the 'Initialize containers' step and the image tag/digest)"
+          exit 1
+
+      # Only the generated package: -Dtest overrides the pom's **/aigenerated/**
+      # exclude, so no profile is needed, and the gate is never run here.
+      # maven.test.failure.ignore: a failing generated test is a result to
+      # record, not a build failure. Runs only when generation succeeded.
+      - name: Run accepted generated tests
+        env:
+          CI:                    "true"
+          BASE_URL:              "http://localhost:8080/v2"
+          REQUEST_TIMEOUT_MS:    "10000"
+          RESPONSE_TIME_SLA_MS:  "3000"
+          LIVE_API_SLA_MS:       "8000"
+          LOG_ALL_REQUESTS:      "false"
+        run: >
+          mvn -pl api clean test --no-transfer-progress
+          -Dtest='com.aitesting.api.aigenerated.petstore.**'
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dmaven.test.failure.ignore=true
+
+      # always(): when generation or the test run failed, this still records
+      # what ran (run 0 if nothing did) next to the generation metrics.
+      # EVAL_MIN_PASS_RATE is not set: no threshold in CI yet.
+      - name: Record evaluation in run-metrics.json
+        if: always()
+        env:
+          BASE_URL: "http://localhost:8080/v2"
+        run: |
+          mvn exec:java \
+            -pl shared \
+            --no-transfer-progress \
+            -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" \
+            -Dexec.args="petstore"
+
       # always(): run-metrics.json matters most when the runner exits 3
-      # (nothing accepted). Two paths, so the artifact keeps them relative to
-      # the repo root: api/src/test/java/... and target/ai-generation/...
-      - name: Upload generated tests and run metrics for review
+      # (nothing accepted). Several paths, so the artifact keeps them relative
+      # to the repo root: api/src/test/java/..., api/target/surefire-reports/...
+      # (the generated tests' Surefire XML) and target/ai-generation/...
+      - name: Upload generated tests, their results and run metrics for review
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ai-generated-tests
           path: |
             api/src/test/java/com/aitesting/api/aigenerated/
+            api/target/surefire-reports/TEST-*.xml
             target/ai-generation/run-metrics.json
           if-no-files-found: warn
           retention-days: 14

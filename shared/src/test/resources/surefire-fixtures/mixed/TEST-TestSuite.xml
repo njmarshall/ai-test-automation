@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TestSuite" tests="2" errors="0" skipped="0" failures="0">
+  <!-- Same case as in the per-class file: must be counted once -->
+  <testcase name="createPet_returns200" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.4"/>
+  <testcase name="getInventory_happyPath" classname="com.aitesting.petstore.api.StoreTests" time="0.2"/>
+</testsuite>

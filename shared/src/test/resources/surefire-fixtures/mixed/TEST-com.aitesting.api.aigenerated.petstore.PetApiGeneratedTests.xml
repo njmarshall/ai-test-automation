@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" tests="5" errors="1" skipped="1" failures="1">
+  <testcase name="createPet_returns200" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.4"/>
+  <testcase name="findByStatus[available](1)" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.1"/>
+  <testcase name="getPet_unknownId_returns200" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.3">
+    <failure message="expected [200] but found [404]" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: expected [200] but found [404]
+	at org.testng.Assert.fail(Assert.java:111)]]></failure>
+  </testcase>
+  <testcase name="updatePet_crashes" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.1">
+    <error type="java.lang.NullPointerException"><![CDATA[
+
+java.lang.NullPointerException: Cannot invoke "String.length()" because "name" is null
+	at com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests.updatePet_crashes(PetApiGeneratedTests.java:42)]]></error>
+  </testcase>
+  <testcase name="deletePet_dependsOnCreate" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0">
+    <skipped message="depends on not successfully finished methods"/>
+  </testcase>
+</testsuite>
