@@ -17,18 +17,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # This is the only job that saves the Maven cache (the others are
+      # cache-read-only and all of them need this job). The key hashes the poms
+      # and this file, because the commands below decide what Maven downloads.
       - name: Set up JDK 17
+        id: setup-java
         uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
 
       # Build and run the shared module's JUnit 5 tests.
       # These tests have zero external dependencies — no live endpoints,
       # no API keys, no Allure context. They run in milliseconds.
       - name: Run shared/ unit tests
         run: mvn test -pl shared --no-transfer-progress
+
+      # Fill the Maven cache with everything the other jobs download, so they
+      # never go to Maven Central (which answers CI runners with HTTP 429).
+      # Runs only on a cache miss; setup-java saves the cache only when the job
+      # succeeds, so a failed warm-up is never saved.
+      #   test, group that matches nothing: api dependencies, compiler and the
+      #     surefire JUnit and TestNG providers; 0 tests run.
+      #   allure:report: allure-maven, the report tool and its skin. With no
+      #     results it logs "allure-results not found" and still succeeds.
+      #   exec:help: exec-maven-plugin for generate-tests.
+      - name: Warm the Maven cache for the other jobs
+        if: steps.setup-java.outputs.cache-hit != 'true'
+        run: |
+          mvn test -pl api -am --no-transfer-progress -Dgroups=ci-cache-warmup -DexcludedGroups=
+          mvn allure:report -pl api --no-transfer-progress
+          mvn exec:help -pl shared --no-transfer-progress -q
 
       - name: Upload Surefire reports
         if: always()
@@ -71,11 +94,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
+          cache-read-only: true   # only shared-unit-tests saves the cache
 
       # No "mvn install" step: the test step's -pl api -am builds shared in the
-      # same reactor run. An install step only added maven-install-plugin, which
-      # the Maven cache (saved by shared-unit-tests) never holds, so it was
-      # downloaded from Maven Central on every run and failed there with HTTP 429.
+      # same reactor run. An install step only added maven-install-plugin, one
+      # more download from Maven Central (HTTP 429 on CI runners).
 
       # ── Wait for the PetStore service container ─────────────────────────────
       # Service containers start before the steps, but the Jetty app inside can
@@ -165,6 +191,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
+          cache-read-only: true   # only shared-unit-tests saves the cache
 
       - name: Run live FHIR suite
         env:
@@ -208,6 +238,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
+          cache-read-only: true   # only shared-unit-tests saves the cache
 
       - name: Run PetStore API tests against the public site
         env:
@@ -258,6 +292,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
+          cache-read-only: true   # only shared-unit-tests saves the cache
 
       - name: Run ui-live suite (SauceDemo + PetStore Swagger UI; Selenium Chrome + Playwright Chromium)
         env:
@@ -320,6 +358,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
+          cache-read-only: true   # only shared-unit-tests saves the cache
 
       # No "mvn install" step (see build-and-test). "compile" before exec:java
       # builds shared/target/classes, which exec:java runs from.
@@ -358,7 +400,7 @@ jobs:
       # -am builds shared in this reactor (no installed jar needed); the -Dtest
       # package matches no shared test class, so shared runs 0 tests.
       # No "clean": the runner is fresh, so there is nothing to clean, and
-      # maven-clean-plugin is another plugin the cache does not hold.
+      # maven-clean-plugin would be one more download.
       - name: Run accepted generated tests
         env:
           CI:                    "true"
