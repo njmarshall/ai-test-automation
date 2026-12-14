@@ -72,9 +72,10 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      # ── Build shared library first ──────────────────────────────────────────
-      - name: Build shared module
-        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
+      # No "mvn install" step: the test step's -pl api -am builds shared in the
+      # same reactor run. An install step only added maven-install-plugin, which
+      # the Maven cache (saved by shared-unit-tests) never holds, so it was
+      # downloaded from Maven Central on every run and failed there with HTTP 429.
 
       # ── Wait for the PetStore service container ─────────────────────────────
       # Service containers start before the steps, but the Jetty app inside can
@@ -165,9 +166,6 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build shared module
-        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
-
       - name: Run live FHIR suite
         env:
           CI:                    "true"
@@ -210,9 +208,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
-
-      - name: Build shared module
-        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
 
       - name: Run PetStore API tests against the public site
         env:
@@ -263,9 +258,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
-
-      - name: Build shared module
-        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
 
       - name: Run ui-live suite (SauceDemo + PetStore Swagger UI; Selenium Chrome + Playwright Chromium)
         env:
@@ -329,9 +321,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build shared module
-        run: mvn install -pl shared -am -DskipTests --no-transfer-progress
-
+      # No "mvn install" step (see build-and-test). "compile" before exec:java
+      # builds shared/target/classes, which exec:java runs from.
       # classpathScope=compile puts TestNG (provided scope in shared) on the
       # classpath, so the generator's compile check can resolve org.testng.
       - name: Run AI Test Generator
@@ -341,7 +332,7 @@ jobs:
           LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
           AI_OUTPUT_DIR: "api/src/test/java/com/aitesting/api/aigenerated"
         run: |
-          mvn exec:java \
+          mvn compile exec:java \
             -pl shared \
             -Dexec.classpathScope=compile \
             -Dexec.mainClass="com.aitesting.shared.ai.TestGeneratorRunner" \
@@ -364,6 +355,10 @@ jobs:
       # exclude, so no profile is needed, and the gate is never run here.
       # maven.test.failure.ignore: a failing generated test is a result to
       # record, not a build failure. Runs only when generation succeeded.
+      # -am builds shared in this reactor (no installed jar needed); the -Dtest
+      # package matches no shared test class, so shared runs 0 tests.
+      # No "clean": the runner is fresh, so there is nothing to clean, and
+      # maven-clean-plugin is another plugin the cache does not hold.
       - name: Run accepted generated tests
         env:
           CI:                    "true"
@@ -373,7 +368,7 @@ jobs:
           LIVE_API_SLA_MS:       "8000"
           LOG_ALL_REQUESTS:      "false"
         run: >
-          mvn -pl api clean test --no-transfer-progress
+          mvn -pl api -am test --no-transfer-progress
           -Dtest='com.aitesting.api.aigenerated.petstore.**'
           -Dsurefire.failIfNoSpecifiedTests=false
           -Dmaven.test.failure.ignore=true
@@ -381,12 +376,14 @@ jobs:
       # always(): when generation or the test run failed, this still records
       # what ran (run 0 if nothing did) next to the generation metrics.
       # EVAL_MIN_PASS_RATE is not set: no threshold in CI yet.
+      # "compile" again: a no-op when shared is already built, and it keeps
+      # this step working when an earlier step stopped before compiling.
       - name: Record evaluation in run-metrics.json
         if: always()
         env:
           BASE_URL: "http://localhost:8080/v2"
         run: |
-          mvn exec:java \
+          mvn compile exec:java \
             -pl shared \
             --no-transfer-progress \
             -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" \
