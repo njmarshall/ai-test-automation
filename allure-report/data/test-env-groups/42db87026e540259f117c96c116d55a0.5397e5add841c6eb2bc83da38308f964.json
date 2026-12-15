@@ -1,1 +1,1 @@
-{"id":"42db87026e540259f117c96c116d55a0.5397e5add841c6eb2bc83da38308f964","fullName":"com.aitesting.insurance.api.QuoteTests.createQuote_validDeductibles","name":"createQuote_validDeductibles","status":"passed","testResultsByEnv":{"default":"aae29502dea9e692df533c877ace60a5"}}
+{"id":"42db87026e540259f117c96c116d55a0.5397e5add841c6eb2bc83da38308f964","fullName":"com.aitesting.insurance.api.QuoteTests.createQuote_validDeductibles","name":"createQuote_validDeductibles","status":"passed","testResultsByEnv":{"default":"ab4e5ec91313937bb73b519ac305c635"}}
