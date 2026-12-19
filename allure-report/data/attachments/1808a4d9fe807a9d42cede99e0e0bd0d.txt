@@ -1,0 +1,24 @@
+=== POST /pet (all fields) ===
+Status: 200
+Time: 13ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 958087,
+    "category": {
+        "id": 703628,
+        "name": "Dog"
+    },
+    "name": "Buddy",
+    "photoUrls": [
+        "https://example.com/photos/9e3cb303-8e6d-4cfc-829e-ec6a725ce0de"
+    ],
+    "tags": [
+        {
+            "id": 452102,
+            "name": "ratione"
+        }
+    ],
+    "status": "pending"
+}
