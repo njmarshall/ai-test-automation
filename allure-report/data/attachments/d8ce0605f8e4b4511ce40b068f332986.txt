@@ -1,0 +1,17 @@
+=== GET /pet/857272 (after update) ===
+Status: 200
+Time: 4ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 857272,
+    "name": "UpdatedBuddy",
+    "photoUrls": [
+        "https://example.com/updated.jpg"
+    ],
+    "tags": [
+        
+    ],
+    "status": "pending"
+}
