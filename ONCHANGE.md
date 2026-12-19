@@ -711,3 +711,9 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Result (JDK 17): `./mvnw clean verify` passed. Shared 99 run (93 + 6), API gate 72 run, 0 failures, 0 skipped.
 * README counts: shared 93 to 99, total 208 to 214.
 * CI (PR #44 run 50444394402, all jobs passed): shared 99; gate (`swaggerapi/petstore:1.0.9` container, `BASE_URL` `http://localhost:8080/v2`) 72 run, 0 failures, no flaky reruns; Live PetStore (public site) 29 run, 0 failures, no flaky reruns (read from the job log, since the job is `continue-on-error`); Live FHIR and UI E2E passed. AI Test Generation skipped (not `workflow_dispatch`).
+
+## 2026.12.19
+
+### Docs: linked the upstream PetStore issue
+
+* Reported the `updateUser_happyPath` bug from 2026.12.18 upstream as [swagger-petstore#263](https://github.com/swagger-api/swagger-petstore/issues/263) (a PUT with a different id returns 200 but adds a duplicate user). Linked it from the README "Engineering evidence" table and from the test comment; no code change.
