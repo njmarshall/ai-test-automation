@@ -189,6 +189,7 @@ public class UserTests {
         // Keep the same id and username so the server updates this record.
         // Public PetStore (2026.12.18): a PUT with a different id returns 200 but the
         // GET by username still shows the old values, so the id must be kept.
+        // Reported upstream: https://github.com/swagger-api/swagger-petstore/issues/263
         Map<String, Object> updatedPayload = new HashMap<>(PetTestDataFactory.userPayload());
         updatedPayload.put("id", created.get("id"));
         updatedPayload.put("username", createdUsername);
