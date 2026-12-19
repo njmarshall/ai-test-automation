@@ -698,7 +698,7 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * `UserTests`:
   * `createUser_happyPath`: the public site returns `{"code":200,"type":"unknown","message":"<id>"}`, where message is the `id` from the POST payload as a string (checked with curl, id 445456 gave "445456"). Asserts `message` equals `String.valueOf(payload id)`.
   * `updateUser_happyPath`: after the PUT, GETs the user and checks `id`, `username`, `firstName`, `lastName`, `email`. This found a bug in the old test: its PUT sent a new random `id`. Public PetStore (curl, 2026.12.18) answers 200 to that PUT, but the GET by username still shows the old values, so nothing was updated and the old 200-only check hid it. The test now sends the created user's id (new `createUserRecord()` helper returns the POST payload; `createUser()` still returns the username).
-* Both servers: run locally against the public site only (no Docker on this Mac). The Docker image is checked by the CI gate.
+* Both servers: run locally against the public site only (no Docker on this Mac). The Docker image is checked by the CI gate (see CI below). No assertion passed on one server and failed on the other.
 * Local runs (public site, `-Dsurefire.rerunFailingTestsCount=0`): first 3 runs 29 run, 1 failure each (`updateUser_happyPath` id, the bug above). After the fix, 3 of 3 runs 29 run, 0 failures.
 * Fail proofs (each broken once, run alone, restored):
   * `deletePet_notFound`, second delete expects 200: "Expected HTTP status 200, Expected: <200> but: was <404>".
@@ -710,3 +710,4 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
   * `findByStatus_invalidStatus`, size 1: "Expected: a collection with size <1> but: collection size was <0>".
 * Result (JDK 17): `./mvnw clean verify` passed. Shared 99 run (93 + 6), API gate 72 run, 0 failures, 0 skipped.
 * README counts: shared 93 to 99, total 208 to 214.
+* CI (PR #44 run 50444394402, all jobs passed): shared 99; gate (`swaggerapi/petstore:1.0.9` container, `BASE_URL` `http://localhost:8080/v2`) 72 run, 0 failures, no flaky reruns; Live PetStore (public site) 29 run, 0 failures, no flaky reruns (read from the job log, since the job is `continue-on-error`); Live FHIR and UI E2E passed. AI Test Generation skipped (not `workflow_dispatch`).
