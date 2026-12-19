@@ -139,9 +139,9 @@ public class StoreTests {
         ResponseValidator.from(response)
                 .statusCode(200)
                 .withinSla(BaseConfig.LIVE_API_SLA_MS)
-                .hasField("id")
+                .fieldEquals("id", createdOrderId)
                 .hasField("petId")
-                .hasField("status");
+                .fieldEquals("status", "placed");
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.aitesting.petstore.api;
 
 import com.aitesting.shared.assertions.ResponseValidator;
 import com.aitesting.shared.config.BaseConfig;
-import com.aitesting.shared.dataprovider.TestDataFactory;
 import com.aitesting.shared.http.ApiClient;
 import com.aitesting.shared.reporting.AllureHelper;
 import io.qameta.allure.*;
@@ -128,9 +127,9 @@ public class PetTests {
         ResponseValidator.from(response)
                 .statusCode(200)
                 .withinSla(BaseConfig.LIVE_API_SLA_MS)
-                .hasField("id")
-                .hasField("name")
-                .hasField("status");
+                .fieldEquals("id", petId)
+                .fieldEquals("name", "Buddy")
+                .fieldEquals("status", "available");
     }
 
     @Test
@@ -159,13 +158,13 @@ public class PetTests {
     @Test
     @Story("Get Pet by ID")
     @Severity(SeverityLevel.NORMAL)
-    @Description("GET /pet/{id} with a non-numeric ID should return 400.")
+    @Description("GET /pet/{id} with a non-numeric ID returns 404 on PetStore (documents actual behavior; a real API should return 400).")
     public void getPetById_invalidId() {
         Response response = ApiClient.DEFAULT.get("/pet/not-a-number");
         AllureHelper.attachResponse("GET /pet (invalid ID)", response);
 
         ResponseValidator.from(response)
-                .statusCode(404)  // ✅ PetStore returns 404 not 400
+                .statusCode(404)  // ✅ actual PetStore behavior: 404, not 400
                 .withinSla(BaseConfig.LIVE_API_SLA_MS);
     }
 
@@ -177,9 +176,8 @@ public class PetTests {
     @Description("PUT /pet with updated name and status should return 200 with new values.")
     public void updatePet_happyPath() {
         long petId = createPet("Buddy", "available");
-        Map<String, Object> updatePayload = PetTestDataFactory.petPayload("UpdatedBuddy", "pending");
         // Preserve the created ID so the server can locate the record
-        updatePayload = Map.of(
+        Map<String, Object> updatePayload = Map.of(
                 "id",       petId,
                 "name",     "UpdatedBuddy",
                 "status",   "pending",
@@ -192,8 +190,20 @@ public class PetTests {
 
         ResponseValidator.from(response)
                 .statusCode(200)
+                .fieldEquals("id", petId)
                 .fieldEquals("name", "UpdatedBuddy")
                 .fieldEquals("status", "pending");
+
+        // The PUT echoes its input, so read the record back to prove it was saved
+        Response saved = ApiClient.DEFAULT.get("/pet/" + petId);
+        AllureHelper.attachResponse("GET /pet/" + petId + " (after update)", saved);
+
+        ResponseValidator.from(saved)
+                .statusCode(200)
+                .fieldEquals("id", petId)
+                .fieldEquals("name", "UpdatedBuddy")
+                .fieldEquals("status", "pending")
+                .fieldEquals("photoUrls", List.of("https://example.com/updated.jpg"));
     }
 
     // ── DELETE /pet/{id} ──────────────────────────────────────────────────────
@@ -224,17 +234,24 @@ public class PetTests {
     @Test
     @Story("Delete Pet")
     @Severity(SeverityLevel.NORMAL)
-    @Description("DELETE /pet/{id} for a non-existent ID should return 404.")
+    @Description("DELETE /pet/{id} for a pet that was just deleted should return 404.")
     public void deletePet_notFound() {
-        long nonExistentId = TestDataFactory.nonExistentId();
+        // A fixed "non-existent" id can be created by anyone on the public PetStore,
+        // so create a pet and delete it to get an id that is known to be gone.
+        long deletedPetId = createPet("Buddy", "available");
 
-        Response response = ApiClient.DEFAULT.delete("/pet/" + nonExistentId);
+        Response deleteResponse = ApiClient.DEFAULT.delete("/pet/" + deletedPetId);
+        AllureHelper.attachResponse("DELETE /pet/" + deletedPetId + " (setup)", deleteResponse);
+        ResponseValidator.from(deleteResponse).statusCode(200);
+
+        // Already deleted, so teardown has nothing left to clean up
+        createdPetIds.remove(Long.valueOf(deletedPetId));
+        AllureHelper.parameter("Deleted Pet ID", deletedPetId);
+
+        Response response = ApiClient.DEFAULT.delete("/pet/" + deletedPetId);
         AllureHelper.attachResponse("DELETE /pet (not found)", response);
 
-        int status = response.getStatusCode();
-        org.testng.Assert.assertTrue(
-                status == 404 || status == 200,
-                "Expected 404 or 200 for non-existent pet delete, got: " + status);
+        ResponseValidator.from(response).statusCode(404);
     }
 
     // ── GET /pet/findByStatus ─────────────────────────────────────────────────
@@ -258,7 +275,7 @@ public class PetTests {
     @Test
     @Story("Find Pets by Status")
     @Severity(SeverityLevel.NORMAL)
-    @Description("GET /pet/findByStatus with an invalid status value should return 400.")
+    @Description("GET /pet/findByStatus with an invalid status value returns 200 and an empty list on PetStore (documents actual behavior; a real API should return 400).")
     public void findByStatus_invalidStatus() {
         Response response = ApiClient.DEFAULT.get("/pet/findByStatus",
                 Map.of("status", "definitely_not_valid"));
@@ -268,7 +285,8 @@ public class PetTests {
         // A production API should return 400
         ResponseValidator.from(response)
                 .statusCode(200)    // ✅ actual PetStore behavior
-                .withinSla(BaseConfig.LIVE_API_SLA_MS);
+                .withinSla(BaseConfig.LIVE_API_SLA_MS)
+                .listSize("$", 0);  // ✅ actual PetStore behavior: body is []
     }
 
     // ── Data providers ────────────────────────────────────────────────────────
