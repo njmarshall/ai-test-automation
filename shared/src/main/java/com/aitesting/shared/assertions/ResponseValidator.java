@@ -6,6 +6,8 @@ import io.restassured.response.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -126,10 +128,46 @@ public class ResponseValidator<T extends ResponseValidator<T>> {
         return self();
     }
 
+    /**
+     * Asserts the field at jsonPath equals expected.
+     *
+     * Numbers are compared by value, not by Java type: JsonPath returns an
+     * Integer for 445456 but a Long for larger ids, so fieldEquals("id", 445456L)
+     * must pass when the body holds 445456. Everything else (strings, booleans,
+     * lists, a number against a string) is compared exactly with equals().
+     */
     public T fieldEquals(String jsonPath, Object expected) {
-        assertThat("Field '" + jsonPath + "'",
-                response.jsonPath().get(jsonPath), equalTo(expected));
+        Object actual = response.jsonPath().get(jsonPath);
+        String reason = "Field '" + jsonPath + "'";
+        BigDecimal actualNumber = asBigDecimal(actual);
+        BigDecimal expectedNumber = asBigDecimal(expected);
+        if (actualNumber != null && expectedNumber != null) {
+            assertThat(reason + " (compared as numbers)",
+                    actualNumber, comparesEqualTo(expectedNumber));
+        } else {
+            assertThat(reason, actual, equalTo(expected));
+        }
         return self();
+    }
+
+    /** The value as a BigDecimal when it is a finite Number, otherwise null. */
+    private static BigDecimal asBigDecimal(Object value) {
+        if (!(value instanceof Number number)) {
+            return null;
+        }
+        if (number instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (number instanceof BigInteger bi) {
+            return new BigDecimal(bi);
+        }
+        if (number instanceof Double || number instanceof Float) {
+            double d = number.doubleValue();
+            // NaN and infinity have no BigDecimal form: fall back to equals()
+            // toString keeps 0.1f as 0.1 instead of 0.100000001490116...
+            return Double.isFinite(d) ? new BigDecimal(number.toString()) : null;
+        }
+        return BigDecimal.valueOf(number.longValue());
     }
 
     public T fieldContains(String jsonPath, String substring) {

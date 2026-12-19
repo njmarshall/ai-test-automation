@@ -10,6 +10,7 @@ import io.restassured.response.Response;
 import org.testng.annotations.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,6 +57,11 @@ public class UserTests {
 
     /** POSTs a new user, asserts 200, records its username for cleanup, and returns it. */
     private String createUser() {
+        return (String) createUserRecord().get("username");
+    }
+
+    /** POSTs a new user, asserts 200, records its username for cleanup, and returns the payload sent. */
+    private Map<String, Object> createUserRecord() {
         Map<String, Object> payload = PetTestDataFactory.userPayload();
         String username = (String) payload.get("username");
 
@@ -68,7 +74,7 @@ public class UserTests {
                 .hasField("message");
 
         createdUsernames.add(username);
-        return username;
+        return payload;
     }
 
     // ── POST /user ────────────────────────────────────────────────────────────
@@ -76,7 +82,7 @@ public class UserTests {
     @Test
     @Story("Create User")
     @Severity(SeverityLevel.BLOCKER)
-    @Description("POST /user with a valid payload should return 200 and the created user ID.")
+    @Description("POST /user with a valid payload should return 200 and the created user ID as the message.")
     public void createUser_happyPath() {
         Map<String, Object> payload = PetTestDataFactory.userPayload();
         String username = (String) payload.get("username");
@@ -89,7 +95,8 @@ public class UserTests {
             ResponseValidator.from(response)
                     .statusCode(200)
                     .withinSla(BaseConfig.LIVE_API_SLA_MS)
-                    .hasField("message");   // PetStore returns {"code":200,"message":"<userId>"}
+                    // PetStore returns {"code":200,"type":"unknown","message":"<id from the payload>"}
+                    .fieldEquals("message", String.valueOf(payload.get("id")));
 
             createdUsernames.add(username);
         });
@@ -175,14 +182,17 @@ public class UserTests {
     @Test
     @Story("Update User")
     @Severity(SeverityLevel.CRITICAL)
-    @Description("PUT /user/{username} with updated fields should return 200.")
+    @Description("PUT /user/{username} with updated fields should return 200 and save the new values.")
     public void updateUser_happyPath() {
-        String createdUsername = createUser();
-        Map<String, Object> updatedPayload = PetTestDataFactory.userPayload();
-        // Keep same username so the server can locate the record
-        updatedPayload = new java.util.HashMap<>(updatedPayload);
-        ((java.util.HashMap<String, Object>) updatedPayload).put("username", createdUsername);
-        ((java.util.HashMap<String, Object>) updatedPayload).put("firstName", "UpdatedFirst");
+        Map<String, Object> created = createUserRecord();
+        String createdUsername = (String) created.get("username");
+        // Keep the same id and username so the server updates this record.
+        // Public PetStore (2026.12.18): a PUT with a different id returns 200 but the
+        // GET by username still shows the old values, so the id must be kept.
+        Map<String, Object> updatedPayload = new HashMap<>(PetTestDataFactory.userPayload());
+        updatedPayload.put("id", created.get("id"));
+        updatedPayload.put("username", createdUsername);
+        updatedPayload.put("firstName", "UpdatedFirst");
         AllureHelper.parameter("Username", createdUsername);
 
         Response response = ApiClient.DEFAULT.put("/user/" + createdUsername, updatedPayload);
@@ -191,6 +201,18 @@ public class UserTests {
         ResponseValidator.from(response)
                 .statusCode(200)
                 .withinSla(BaseConfig.LIVE_API_SLA_MS);
+
+        // Read the record back to prove the update was saved
+        Response saved = ApiClient.DEFAULT.get("/user/" + createdUsername);
+        AllureHelper.attachResponse("GET /user/" + createdUsername + " (after update)", saved);
+
+        ResponseValidator.from(saved)
+                .statusCode(200)
+                .fieldEquals("id", updatedPayload.get("id"))
+                .fieldEquals("username", createdUsername)
+                .fieldEquals("firstName", "UpdatedFirst")
+                .fieldEquals("lastName", updatedPayload.get("lastName"))
+                .fieldEquals("email", updatedPayload.get("email"));
     }
 
     // ── GET /user/login ───────────────────────────────────────────────────────

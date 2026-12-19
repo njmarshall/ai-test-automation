@@ -681,3 +681,33 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * `grep "mvn install" ci.yml`: only in two comments.
 * CI (PR #41 run 49222648550, all jobs passed, no 429): `shared-unit-tests` missed the new key, ran the warm-up (0 tests) and saved `setup-java-Linux-x64-maven-12ee1e0c...` (~319 MB). The other jobs restored it. Counts: shared 93, gate 72 (plus shared 93 through `-am`, as before), Live FHIR 15, Live PetStore 29, UI E2E 28. generate-tests skipped (not `workflow_dispatch`).
 * generate-tests was not run in CI (it runs only on `workflow_dispatch`, which calls the paid API).
+
+## 2026.12.18
+
+### Changed: stronger PetStore assertions (tracker row 40)
+
+* Framework: `ResponseValidator.fieldEquals` compares numbers by value. JsonPath returns an Integer for 445456 and a Long for larger ids, so `fieldEquals("id", 445456L)` used to fail on a matching id. Two finite Numbers are now compared as `BigDecimal` (`comparesEqualTo`; Float and Double through `toString`, so 0.1f is 0.1). Everything else, including a number against a string and a missing field, still uses exact `equals()`.
+* Shared tests: 6 new in `ResponseValidatorTest` (real `JsonPath` over JSON strings): 445456L equals 445456 (and JsonPath really returns an Integer there); 445456L does not equal 445457; Integer against the Long JsonPath returns for a large id; decimals by value; strings, booleans and a number against "445456" stay exact; a missing field. Against the old `fieldEquals`, 3 of them fail (`Expected: <7L> but: was <7>`, `<1.5>` vs `<1.5F>`, 445456L vs 445456).
+* `PetTests`:
+  * `deletePet_notFound`: accepted 404 or 200, so it could never fail, and used `TestDataFactory.nonExistentId()`. Now creates a pet, deletes it (200), deletes it again and expects exactly 404 (same pattern as `getPetById_notFound`). Unused `TestDataFactory` import removed.
+  * `getPetById_found`: `id` equals the created id, `name` "Buddy", `status` "available" (was `hasField` only).
+  * `updatePet_happyPath`: after the PUT, GETs the pet and checks `id`, `name`, `status` and `photoUrls` were saved. The unused first `updatePayload` assignment was removed.
+  * `findByStatus_invalidStatus`: still 200 (actual PetStore behavior), and the body must be an empty list (`listSize("$", 0)`).
+  * `@Description` of `getPetById_invalidId` (404) and `findByStatus_invalidStatus` (200, empty list) now match what they assert; the "actual PetStore behavior" comments are kept.
+* `StoreTests.getOrder_found`: `id` equals the placed order id, `status` "placed".
+* `UserTests`:
+  * `createUser_happyPath`: the public site returns `{"code":200,"type":"unknown","message":"<id>"}`, where message is the `id` from the POST payload as a string (checked with curl, id 445456 gave "445456"). Asserts `message` equals `String.valueOf(payload id)`.
+  * `updateUser_happyPath`: after the PUT, GETs the user and checks `id`, `username`, `firstName`, `lastName`, `email`. This found a bug in the old test: its PUT sent a new random `id`. Public PetStore (curl, 2026.12.18) answers 200 to that PUT, but the GET by username still shows the old values, so nothing was updated and the old 200-only check hid it. The test now sends the created user's id (new `createUserRecord()` helper returns the POST payload; `createUser()` still returns the username).
+* Both servers: run locally against the public site only (no Docker on this Mac). The Docker image is checked by the CI gate (see CI below). No assertion passed on one server and failed on the other.
+* Local runs (public site, `-Dsurefire.rerunFailingTestsCount=0`): first 3 runs 29 run, 1 failure each (`updateUser_happyPath` id, the bug above). After the fix, 3 of 3 runs 29 run, 0 failures.
+* Fail proofs (each broken once, run alone, restored):
+  * `deletePet_notFound`, second delete expects 200: "Expected HTTP status 200, Expected: <200> but: was <404>".
+  * `getPetById_found`, id + 1: "Expected: a value equal to <652862> but: <652861> was less than <652862>".
+  * `getOrder_found`, id + 1: "Expected: a value equal to <557570> but: <557569> was less than <557570>".
+  * `updatePet_happyPath`, saved name "WrongName": "Expected: "WrongName" but: was "UpdatedBuddy"".
+  * `updateUser_happyPath`, saved firstName "WrongFirst": "Expected: "WrongFirst" but: was "UpdatedFirst"".
+  * `createUser_happyPath`, message + "9": "Expected: "6626289" but: was "662628"".
+  * `findByStatus_invalidStatus`, size 1: "Expected: a collection with size <1> but: collection size was <0>".
+* Result (JDK 17): `./mvnw clean verify` passed. Shared 99 run (93 + 6), API gate 72 run, 0 failures, 0 skipped.
+* README counts: shared 93 to 99, total 208 to 214.
+* CI (PR #44 run 50444394402, all jobs passed): shared 99; gate (`swaggerapi/petstore:1.0.9` container, `BASE_URL` `http://localhost:8080/v2`) 72 run, 0 failures, no flaky reruns; Live PetStore (public site) 29 run, 0 failures, no flaky reruns (read from the job log, since the job is `continue-on-error`); Live FHIR and UI E2E passed. AI Test Generation skipped (not `workflow_dispatch`).
