@@ -1,0 +1,24 @@
+=== GET /pet/518290 ===
+Status: 200
+Time: 6ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 518290,
+    "category": {
+        "id": 316224,
+        "name": "Fish"
+    },
+    "name": "Buddy",
+    "photoUrls": [
+        "https://example.com/photos/94432484-6cb1-4bb5-befd-bb73adffd49c"
+    ],
+    "tags": [
+        {
+            "id": 886078,
+            "name": "non"
+        }
+    ],
+    "status": "available"
+}
