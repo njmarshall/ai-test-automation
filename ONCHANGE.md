@@ -720,6 +720,18 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 
 ## 2026.12.20
 
+### Added: generator rejects unfilled path placeholders (tracker row 38)
+
+* Evidence: AI run 49474656647 (attempt 2, commit a42093ba, 2026.12.18 02:45 UTC), 16 generated tests run against the PetStore container, 8 passed. Three `StoreApiGeneratedTests` methods (`getOrderById_afterDeletion_shouldReturn404`, `getOrderById_shouldReturn200ForExistingOrder`, `getOrderById_withInvalidId_shouldReturn400`) threw `java.lang.IllegalArgumentException: Invalid number of path parameters. Expected 1, was 0. Undefined path parameters are: orderId.` The class declared `ORDER_BY_ID_PATH = "/store/order/{orderId}"` and called `client.get(ORDER_BY_ID_PATH, pathParams)`; the map in `ApiClient.get(path, map)` holds query parameters, so `{orderId}` was never filled.
+* Output check: after `forbiddenPatternReason` and before compiling, `TestGenerator.unfilledPathParam` rejects a block with a string literal that starts with `/`, has no whitespace and holds a `{name}` placeholder. New reason code `unfilled_path_param` (`GenerationMetrics.UNFILLED_PATH_PARAM`), detail `path literal "/store/order/{orderId}" has an unfilled {placeholder}; build the path with the real value`. Text blocks are removed before the search, so JSON in them is never matched; JSON strings such as `"{\"id\":1}"` and descriptions such as `"GET /store/order/{orderId} returns 200"` do not start with `/` and are accepted. Known limit: a block that keeps a `{placeholder}` constant and fills it with `.replace(...)` (the run's `deleteOrder` did this and passed) is rejected too; the prompt rule asks for concatenation instead.
+* Prompt: `PATH_VALUE_RULE` added to `LIVE_RUN_RULES`: `Build request paths with the real value, for example "/store/order/" + orderId, never a {placeholder}. The map in ApiClient.get(path, map) holds query parameters, not path parameters.`
+* Tests (`TestGeneratorTest`, fake client, no LLM call, no API key), 4 new: the prompt has the rule; the run's pattern is rejected with the reason code and detail and nothing is written; a concatenated path and `String.format("/pet/%d", id)` are accepted; JSON strings, a JSON text block containing `"/pet/{petId}"`, a description naming the path and `.replace("{orderId}", ...)` are accepted.
+* Mutation check: with the `unfilledPathParam` call replaced by `null`, only `unfilledPathParam_isRejected` failed (34 run, 1 failure). Restored.
+* Checked, no change: the run's `testUpdatePet_happyPath` failure (`Field 'id' Expected: <445456L> but: was <445456>`) is the number comparison fixed in PR #44. The run's commit predates #44; `ResponseValidatorTest.fieldEquals_longMatchesInteger` covers `fieldEquals("id", 445456L)` against `{"id":445456}` (and asserts JsonPath returns an Integer there).
+* Not addressed here: the run's 4 status mismatches (spec status expected, PetStore returned another); see tracker row 39.
+* Result (JDK 17): `./mvnw clean verify` passed. Shared 103 run (99 + 4), API gate 72 run, 0 failures, 0 skipped.
+* README counts: shared 99 to 103, total 218; the output-checks row names the new check.
+
 ### Added: failure kinds in the generated-test evaluation (tracker row 39)
 
 * Evidence: AI run 49474656647 (attempt 2, commit a42093ba): 16 run, 8 passed. The `evaluation` block kept only the first message line (`"Expected HTTP status 400"`, `"Field 'id'"`), so it did not show what was expected or returned, and every failure had `kind` `failure`: TestNG writes the 3 `IllegalArgumentException` crashes as `<failure>` too.
@@ -734,4 +746,5 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 * Tests (`GenerationEvaluatorTest`, 7 new): new fixture `surefire-fixtures/failure-kinds/TEST-TestSuite.xml`, shape copied from the run (an `IllegalArgumentException` as `<failure>`, `Expected HTTP status 400 ... but: was <200>`, a `fieldEquals` mismatch) plus a made-up 7-line message; the crash, status and value cases with expected and actual; the 5-line limit; totals and key order (no `adjusted` key, pass rate 0.2000); `classify` rules; `expectedActual` parsing. The `mixed` test now expects the new fields, and the merge test checks the new JSON fields.
 * Mutation check: classifying by element name (`<error>` = crash) instead of the type made `illegalArgument_isCrash` (`expected: <crash> but was: <value_mismatch>`) and `totalsPerKind` fail. Restored.
 * Result (JDK 17): `./mvnw clean verify` passed. Shared 106 run (99 + 7), API gate 72 run, 0 failures, 0 skipped.
-* README counts: shared 99 to 106, total 221 (from main; PR #46 adds 4 more, so whichever merges second takes 110 and 225).
+* After merging main (PR #46): `./mvnw clean verify` passed. Shared 110 run (99 + 4 + 7), API gate 72 run, 0 failures, 0 skipped.
+* README counts: after merging main (PR #46), shared 103 to 110 (99 + 4 + 7), total 225 (headline, line under the suite table, Shared unit tests row). The output-checks row keeps #46's change and the Evaluation row keeps this one's.

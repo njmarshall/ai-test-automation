@@ -1,7 +1,7 @@
 # ai-test-automation
 
 > AI-powered API test automation framework in Java, with GitHub Actions CI on every push and pull request.
-> Three industry capstones · 221 tests (106 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
+> Three industry capstones · 225 tests (110 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
 
@@ -41,7 +41,7 @@ Details are in [ONCHANGE.md](ONCHANGE.md) and the linked pull requests.
 | Playwright page waits are real | A selector was broken on purpose: all 8 Swagger UI Playwright tests failed with a clear `Timeout 10000ms exceeded ... waiting for locator(...) to be visible`. | [#30](https://github.com/njmarshall/ai-test-automation/pull/30), [BasePage.java](api/src/test/java/com/aitesting/ui/BasePage.java) |
 | The PetStore gate runs against the local Docker image, not the public site | CI run 47688901064 ([#35](https://github.com/njmarshall/ai-test-automation/pull/35)): the runner pulled `swaggerapi/petstore:1.0.9@sha256:0e1dfe75…`, the wait step logged `PetStore container is up at http://localhost:8080/v2/store/inventory`, and 52 Allure HTTP exchange files name `http://localhost:8080/v2/...` while 0 name `petstore.swagger.io`. Gate 72/72; the Live PetStore job ran 29/29 against the public site. With `BASE_URL` pointed at a closed port (`localhost:59999`), all 29 PetStore tests failed in 1.1s with `java.net.ConnectException: Connection refused`, with no hang. | [ci.yml](.github/workflows/ci.yml) |
 | Tests can fail when they should | A script runs the old and new versions of `PetTests#getPetById_notFound` against a local PetStore stub, once in a buggy mode (a deleted pet still returns 200) and once in a correct mode (404). It reports PASSED or FAILED only when the Surefire report shows the test really ran, and NOT VERIFIED otherwise. Run on 2026.12.05: against the buggy stub the old test PASSED (it missed the defect) and the new test FAILED (`Expected: <404> but: was <200>`); against the correct stub both passed. | [scripts/article19_proof.sh](scripts/article19_proof.sh) |
-| AI generated tests are checked before they are accepted | `TestGenerator` rejects a whole reply cut off at `max_tokens`. Each class must have the exact expected package line, at least one `@Test` and a valid public class name. It is rejected if it uses `nonExistentId()`, `dependsOnMethods` or `priority =`, or accepts two status codes joined by `\|\|`. It must then compile in memory against the real framework classes. Rejections are logged with the reason, and the runner exits 3 if nothing was accepted. | [TestGenerator.java](shared/src/main/java/com/aitesting/shared/ai/TestGenerator.java), [JavaCompileCheck.java](shared/src/main/java/com/aitesting/shared/ai/JavaCompileCheck.java), [TestGeneratorTest.java](shared/src/test/java/com/aitesting/shared/ai/TestGeneratorTest.java) |
+| AI generated tests are checked before they are accepted | `TestGenerator` rejects a whole reply cut off at `max_tokens`. Each class must have the exact expected package line, at least one `@Test` and a valid public class name. It is rejected if it uses `nonExistentId()`, `dependsOnMethods` or `priority =`, or accepts two status codes joined by `\|\|`. It is also rejected if a path string literal still holds a `{placeholder}`, such as `"/store/order/{orderId}"` (reason `unfilled_path_param`). It must then compile in memory against the real framework classes. Rejections are logged with the reason, and the runner exits 3 if nothing was accepted. | [TestGenerator.java](shared/src/main/java/com/aitesting/shared/ai/TestGenerator.java), [JavaCompileCheck.java](shared/src/main/java/com/aitesting/shared/ai/JavaCompileCheck.java), [TestGeneratorTest.java](shared/src/test/java/com/aitesting/shared/ai/TestGeneratorTest.java) |
 | Tests catch false success: a 200 that did not do the work. | `updateUser_happyPath` reads the user back after the PUT. That exposed a public PetStore bug (a PUT with a different id returns 200 but adds a duplicate user), reproduced with a control run and reported upstream. | [swagger-petstore#263](https://github.com/swagger-api/swagger-petstore/issues/263), [#44](https://github.com/njmarshall/ai-test-automation/pull/44) |
 
 ---
@@ -74,11 +74,11 @@ Python repo: [github.com/njmarshall/ai-test-automation-python](https://github.co
 | **SauceDemo UI (Playwright)** | 6 | ✅ Passing (non-blocking job) | Playwright + Chromium |
 | **Total** | **115** | **✅ 0 failures** | |
 
-The `shared` library adds 106 unit tests (JUnit 5), run in their own CI job, for 221 in all.
+The `shared` library adds 110 unit tests (JUnit 5), run in their own CI job, for 225 in all.
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Shared unit tests** | `shared` module, JUnit 5 | 106 | Yes |
+| **Shared unit tests** | `shared` module, JUnit 5 | 110 | Yes |
 | **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
 | **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 29 | No (`continue-on-error`) |
