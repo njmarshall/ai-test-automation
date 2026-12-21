@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shape copied from AI run 49474656647 (TEST-TestSuite.xml, TestNG through Surefire 3).
+     TestNG writes the crash as <failure> too, with type="java.lang.IllegalArgumentException".
+     Stack traces are shortened. longMessage_keepsFiveLines is made up, to check the 5-line limit. -->
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="TestSuite" time="1.764" tests="5" errors="0" skipped="0" failures="4" flakes="0">
+  <testcase name="testAddPet_happyPath" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.792"/>
+  <testcase name="testFindByStatus_invalidStatus_returns400" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.008">
+    <failure message="Expected HTTP status 400&#10;Expected: &lt;400&gt;&#10;     but: was &lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: 
+Expected HTTP status 400
+Expected: <400>
+     but: was <200>
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at com.aitesting.shared.assertions.ResponseValidator.statusCode(ResponseValidator.java:71)
+	at com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests.lambda$testFindByStatus_invalidStatus_returns400$4(PetApiGeneratedTests.java:223)]]></failure>
+  </testcase>
+  <testcase name="testUpdatePet_happyPath" classname="com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests" time="0.041">
+    <failure message="Field &apos;id&apos;&#10;Expected: &lt;445456L&gt;&#10;     but: was &lt;445456&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: 
+Field 'id'
+Expected: <445456L>
+     but: was <445456>
+	at org.hamcrest.MatcherAssert.assertThat(MatcherAssert.java:20)
+	at com.aitesting.shared.assertions.ResponseValidator.fieldEquals(ResponseValidator.java:130)
+	at com.aitesting.api.aigenerated.petstore.PetApiGeneratedTests.lambda$testUpdatePet_happyPath$2(PetApiGeneratedTests.java:174)]]></failure>
+  </testcase>
+  <testcase name="getOrderById_shouldReturn200ForExistingOrder" classname="com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests" time="0.006">
+    <failure message="Invalid number of path parameters. Expected 1, was 0. Undefined path parameters are: orderId." type="java.lang.IllegalArgumentException"><![CDATA[java.lang.IllegalArgumentException: Invalid number of path parameters. Expected 1, was 0. Undefined path parameters are: orderId.
+	at io.restassured.internal.RequestSpecificationImpl.assertCorrectNumberOfPathParams(RequestSpecificationImpl.java:1716)
+	at io.restassured.internal.RequestSpecificationImpl.sendRequest(RequestSpecificationImpl.java:1550)]]></failure>
+  </testcase>
+  <testcase name="longMessage_keepsFiveLines" classname="com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests" time="0.002">
+    <failure message="line 1&#10;line 2&#10;&#10;line 3&#10;line 4&#10;line 5&#10;line 6&#10;line 7" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: 
+line 1
+	at com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests.longMessage_keepsFiveLines(StoreApiGeneratedTests.java:1)]]></failure>
+  </testcase>
+</testsuite>

@@ -1,7 +1,7 @@
 # ai-test-automation
 
 > AI-powered API test automation framework in Java, with GitHub Actions CI on every push and pull request.
-> Three industry capstones · 218 tests (103 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
+> Three industry capstones · 225 tests (110 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
 
@@ -52,7 +52,7 @@ Where this Java repo stands on four parts of AI quality work. The Python port is
 
 | Pillar | In this Java repo | Where the full version lives |
 |---|---|---|
-| Evaluation | Partial. After generation, the accepted tests are run and their pass rate is written to run-metrics.json ([#40](https://github.com/njmarshall/ai-test-automation/pull/40)). In CI they run against the private PetStore Docker server. A pass rate alone cannot show that a test is able to fail; no mutation check yet. | [shared/evaluation](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/evaluation) |
+| Evaluation | Partial. After generation, the accepted tests are run and their pass rate is written to run-metrics.json ([#40](https://github.com/njmarshall/ai-test-automation/pull/40)). In CI they run against the private PetStore Docker server. A pass rate alone cannot show that a test is able to fail; no mutation check yet. Each failing test is classified as `crash`, `status_mismatch` or `value_mismatch` (totals per kind); `pass_rate` stays passed / run, with no adjusted rate, because deciding which status mismatch is a server spec deviation is a human decision. | [shared/evaluation](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/evaluation) |
 | Guardrails | Partial. `TestGenerator` checks each reply (cut-off replies, package line, `@Test`, banned patterns) and compiles it in memory before accepting it. Credentials are masked in the public Allure report ([#31](https://github.com/njmarshall/ai-test-automation/pull/31)). There is no input guard on the LLM prompt yet. | [shared/guardrails](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/guardrails) |
 | Observability | Partial. Each AI test generation run writes `target/ai-generation/run-metrics.json`: tokens, latency, stop reason, accepted and rejected classes with a reason code, and cost when `LLM_*_PRICE_PER_MTOK` are set (#39). No trend or drift tracking across runs yet. | [shared/observability](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/observability) |
 | Orchestration | Not built here. | [shared/agent](https://github.com/njmarshall/ai-test-automation-python/tree/main/shared/agent) |
@@ -74,11 +74,11 @@ Python repo: [github.com/njmarshall/ai-test-automation-python](https://github.co
 | **SauceDemo UI (Playwright)** | 6 | ✅ Passing (non-blocking job) | Playwright + Chromium |
 | **Total** | **115** | **✅ 0 failures** | |
 
-The `shared` library adds 103 unit tests (JUnit 5), run in their own CI job, for 218 in all.
+The `shared` library adds 110 unit tests (JUnit 5), run in their own CI job, for 225 in all.
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Shared unit tests** | `shared` module, JUnit 5 | 103 | Yes |
+| **Shared unit tests** | `shared` module, JUnit 5 | 110 | Yes |
 | **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
 | **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 29 | No (`continue-on-error`) |
@@ -428,7 +428,7 @@ Each run also writes `target/ai-generation/run-metrics.json`: one row per LLM ca
 
 To evaluate by execution, run only the generated package (`-Dtest` overrides the gate's `**/aigenerated/**` exclude; failures are recorded, not fatal): `./mvnw -pl api clean test -Dtest='com.aitesting.api.aigenerated.petstore.**' -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true`.
 
-Then `./mvnw exec:java -pl shared -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" -Dexec.args="petstore"` adds an `evaluation` block to `run-metrics.json` (run, passed, failed, errors, skipped and each failure per class, `pass_rate`, `evaluated_against` = `BASE_URL`); optional `EVAL_MIN_PASS_RATE` makes it exit 4 below that rate.
+Then `./mvnw exec:java -pl shared -Dexec.mainClass="com.aitesting.shared.ai.GenerationEvaluationRunner" -Dexec.args="petstore"` adds an `evaluation` block to `run-metrics.json` (run, passed, failed, errors, skipped, `total_crash`, `total_status_mismatch`, `total_value_mismatch`, and each failure per class with its `failure_kind`, exception `type`, message (up to 5 lines) and `expected` / `actual` when the message has them, `pass_rate`, `evaluated_against` = `BASE_URL`); optional `EVAL_MIN_PASS_RATE` makes it exit 4 below that rate.
 
 ---
 

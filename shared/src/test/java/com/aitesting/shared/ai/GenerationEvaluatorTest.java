@@ -83,11 +83,119 @@ class GenerationEvaluatorTest {
 
         assertEquals(List.of(
                 new GenerationEvaluator.Failure("getPet_unknownId_returns200", "failure",
-                        "expected [200] but found [404]"),
-                // no message attribute: first non-blank line of the element text
+                        "java.lang.AssertionError", GenerationEvaluator.VALUE_MISMATCH,
+                        "expected [200] but found [404]", "200", "404"),
+                // no message attribute: the element text up to the first stack frame
                 new GenerationEvaluator.Failure("updatePet_crashes", "error",
-                        "java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"name\" is null")),
+                        "java.lang.NullPointerException", GenerationEvaluator.CRASH,
+                        "java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"name\" is null",
+                        null, null)),
                 pet.failures());
+    }
+
+    // ── Failure kinds (shape from AI run 49474656647) ────────────────────────
+
+    private static final String STORE = "com.aitesting.api.aigenerated.petstore.StoreApiGeneratedTests";
+
+    private static GenerationEvaluator.Failure failureOf(GenerationEvaluator.Evaluation e, String method) {
+        return e.classes().stream().flatMap(c -> c.failures().stream())
+                .filter(f -> f.method().equals(method)).findFirst().orElseThrow();
+    }
+
+    @Test
+    @DisplayName("IllegalArgumentException reported as <failure> is a crash, with no expected or actual")
+    void illegalArgument_isCrash() throws IOException {
+        GenerationEvaluator.Failure f = failureOf(evaluate("failure-kinds", PROJECT),
+                "getOrderById_shouldReturn200ForExistingOrder");
+
+        assertEquals("failure", f.kind(), "TestNG writes the crash as <failure>");
+        assertEquals("java.lang.IllegalArgumentException", f.type());
+        assertEquals(GenerationEvaluator.CRASH, f.failureKind());
+        assertEquals("Invalid number of path parameters. Expected 1, was 0. "
+                + "Undefined path parameters are: orderId.", f.message());
+        assertNull(f.expected());
+        assertNull(f.actual());
+    }
+
+    @Test
+    @DisplayName("\"Expected HTTP status 400 ... but: was <200>\" is a status_mismatch, 400 vs 200")
+    void expectedHttpStatus_isStatusMismatch() throws IOException {
+        GenerationEvaluator.Failure f = failureOf(evaluate("failure-kinds", PROJECT),
+                "testFindByStatus_invalidStatus_returns400");
+
+        assertEquals(GenerationEvaluator.STATUS_MISMATCH, f.failureKind());
+        assertEquals("Expected HTTP status 400\nExpected: <400>\nbut: was <200>", f.message());
+        assertEquals("400", f.expected());
+        assertEquals("200", f.actual());
+    }
+
+    @Test
+    @DisplayName("a fieldEquals mismatch is a value_mismatch, 445456L vs 445456")
+    void fieldEqualsMismatch_isValueMismatch() throws IOException {
+        GenerationEvaluator.Failure f = failureOf(evaluate("failure-kinds", PROJECT), "testUpdatePet_happyPath");
+
+        assertEquals(GenerationEvaluator.VALUE_MISMATCH, f.failureKind());
+        assertEquals("Field 'id'\nExpected: <445456L>\nbut: was <445456>", f.message());
+        assertEquals("445456L", f.expected());
+        assertEquals("445456", f.actual());
+    }
+
+    @Test
+    @DisplayName("a message keeps at most 5 non-blank lines")
+    void longMessage_keepsFiveLines() throws IOException {
+        GenerationEvaluator.Failure f = failureOf(evaluate("failure-kinds", PROJECT), "longMessage_keepsFiveLines");
+        assertEquals("line 1\nline 2\nline 3\nline 4\nline 5", f.message());
+    }
+
+    @Test
+    @DisplayName("totals per kind next to the other totals; pass_rate stays passed / run")
+    void totalsPerKind() throws IOException {
+        GenerationEvaluator.Evaluation e = evaluate("failure-kinds", PROJECT);
+
+        assertEquals(5, e.run());
+        assertEquals(1, e.passed());
+        assertEquals(4, e.failed());
+        assertEquals(List.of(PET, STORE),
+                e.classes().stream().map(GenerationEvaluator.ClassResult::className).toList());
+        assertEquals(1, e.failuresOfKind(GenerationEvaluator.CRASH));
+        assertEquals(1, e.failuresOfKind(GenerationEvaluator.STATUS_MISMATCH));
+        assertEquals(2, e.failuresOfKind(GenerationEvaluator.VALUE_MISMATCH));
+        assertEquals(new BigDecimal("0.2000"), e.passRate());
+
+        List<String> keys = new ArrayList<>(e.toMap().keySet());
+        assertEquals(List.of("project", "evaluated_against", "evaluated_at", "reports_dir", "total_run",
+                "total_passed", "total_failed", "total_errors", "total_skipped", "total_crash",
+                "total_status_mismatch", "total_value_mismatch", "pass_rate", "classes"), keys);
+        assertFalse(keys.stream().anyMatch(k -> k.contains("adjusted")), "no adjusted pass rate");
+        assertTrue(e.summary().endsWith("failing by kind: 1 crash, 1 status_mismatch, 2 value_mismatch."),
+                e.summary());
+    }
+
+    @Test
+    @DisplayName("classify: by exception type and message, never by element name")
+    void classifyRules() {
+        assertEquals(GenerationEvaluator.CRASH, GenerationEvaluator.classify("java.lang.NullPointerException",
+                "Expected HTTP status 200"));
+        assertEquals(GenerationEvaluator.CRASH, GenerationEvaluator.classify(null, null));
+        assertEquals(GenerationEvaluator.STATUS_MISMATCH,
+                GenerationEvaluator.classify("java.lang.AssertionError", "Expected HTTP status 404"));
+        assertEquals(GenerationEvaluator.VALUE_MISMATCH,
+                GenerationEvaluator.classify("java.lang.AssertionError", "expected [200] but found [404]"));
+        assertEquals(GenerationEvaluator.VALUE_MISMATCH, GenerationEvaluator.classify("java.lang.AssertionError", null));
+    }
+
+    @Test
+    @DisplayName("expected and actual: Hamcrest lines, TestNG brackets, status line alone, none")
+    void expectedActualParsing() {
+        assertArrayEquals(new String[] {"\"WrongName\"", "\"UpdatedBuddy\""},
+                GenerationEvaluator.expectedActual("Expected: \"WrongName\"\n     but: was \"UpdatedBuddy\""));
+        assertArrayEquals(new String[] {"200", "404"},
+                GenerationEvaluator.expectedActual("pet missing expected [200] but found [404]"));
+        assertArrayEquals(new String[] {"404", null},
+                GenerationEvaluator.expectedActual("Expected HTTP status 404"));
+        assertArrayEquals(new String[] {null, null},
+                GenerationEvaluator.expectedActual("Invalid number of path parameters. Expected 1, was 0."));
+        assertArrayEquals(new String[] {null, null}, GenerationEvaluator.expectedActual(null));
     }
 
     @Test
@@ -175,6 +283,15 @@ class GenerationEvaluatorTest {
         JsonNode cls = ev.get("classes").get(0);
         assertEquals(PET, cls.get("class").asText());
         assertEquals("failure", cls.get("failures").get(0).get("kind").asText());
+        assertEquals("value_mismatch", cls.get("failures").get(0).get("failure_kind").asText());
+        assertEquals("java.lang.AssertionError", cls.get("failures").get(0).get("type").asText());
+        assertEquals("200", cls.get("failures").get(0).get("expected").asText());
+        assertEquals("404", cls.get("failures").get(0).get("actual").asText());
+        assertEquals("crash", cls.get("failures").get(1).get("failure_kind").asText());
+        assertTrue(cls.get("failures").get(1).get("expected").isNull());
+        assertEquals(1, ev.get("total_crash").asInt());
+        assertEquals(0, ev.get("total_status_mismatch").asInt());
+        assertEquals(1, ev.get("total_value_mismatch").asInt());
         assertEquals("getPet_unknownId_returns200", cls.get("failures").get(0).get("method").asText());
     }
 

@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Evaluation by execution: reads the Surefire XML reports written when the
@@ -42,6 +44,17 @@ import java.util.TreeMap;
  * is a crash ({@code <error>}). {@code pass_rate = passed / run} as a decimal
  * string with 4 places (half-up), null when nothing ran.
  *
+ * Each failing test also gets a {@code failure_kind} from the Surefire
+ * {@code type} attribute and the message ({@link #classify}): {@value #CRASH}
+ * (the exception is not {@code java.lang.AssertionError}), {@value #STATUS_MISMATCH}
+ * (an AssertionError whose message has "Expected HTTP status") or
+ * {@value #VALUE_MISMATCH} (any other AssertionError). TestNG reports crashes
+ * as {@code <failure>} too, so the element name is not used for this.
+ * The message keeps up to {@value #MAX_MESSAGE_LINES} lines; {@code expected}
+ * and {@code actual} are read from it when present ({@link #expectedActual}).
+ * Which status mismatch is a spec deviation of the server, and not a bad test,
+ * is left to a person: there is no adjusted pass rate.
+ *
  * A test case that appears in more than one report file (Surefire can write
  * both TEST-TestSuite.xml and TEST-&lt;class&gt;.xml) is counted once. Run the
  * tests after {@code clean} so stale reports from an earlier run are not read.
@@ -57,8 +70,41 @@ public final class GenerationEvaluator {
     /** Root package of generated tests; the project name is the next segment. */
     public static final String GENERATED_ROOT_PACKAGE = "com.aitesting.api.aigenerated";
 
-    /** One failing test: kind is "failure" (assertion) or "error" (crash). */
-    public record Failure(String method, String kind, String message) {
+    /** Failure kinds, used as {@code failure_kind} and in {@code total_<kind>}. */
+    public static final String CRASH = "crash";
+    public static final String STATUS_MISMATCH = "status_mismatch";
+    public static final String VALUE_MISMATCH = "value_mismatch";
+    public static final List<String> FAILURE_KINDS = List.of(CRASH, STATUS_MISMATCH, VALUE_MISMATCH);
+
+    /** Most lines of a failure message that are kept. */
+    public static final int MAX_MESSAGE_LINES = 5;
+
+    private static final String ASSERTION_ERROR = "java.lang.AssertionError";
+    private static final String STATUS_MARKER = "Expected HTTP status";
+
+    /** Hamcrest: "Expected: <400>" and "but: was <200>", each on its own line. */
+    private static final Pattern HAMCREST_EXPECTED = Pattern.compile("(?m)^\\s*Expected: (.+?)\\s*$");
+    private static final Pattern HAMCREST_ACTUAL = Pattern.compile("(?m)^\\s*but: was (.+?)\\s*$");
+    /** ResponseValidator's status line: "Expected HTTP status 400". */
+    private static final Pattern STATUS_EXPECTED = Pattern.compile("Expected HTTP status (\\d{3})\\b");
+    /** TestNG Assert: "expected [200] but found [404]". */
+    private static final Pattern TESTNG_EXPECTED_ACTUAL =
+            Pattern.compile("expected \\[(.*?)] but found \\[(.*?)]", Pattern.DOTALL);
+    /** First line of a stack trace text: "java.lang.IllegalArgumentException: ..." or the bare class name. */
+    private static final Pattern EXCEPTION_TYPE = Pattern.compile("^([\\w$]+(?:\\.[\\w$]+)+)(?::|$)");
+
+    /**
+     * One failing test.
+     *
+     * @param kind        "failure" or "error", the Surefire element (TestNG writes crashes as failure too)
+     * @param type        exception class from the type attribute (or the first line of the text); may be null
+     * @param failureKind {@value #CRASH}, {@value #STATUS_MISMATCH} or {@value #VALUE_MISMATCH}
+     * @param message     up to {@value #MAX_MESSAGE_LINES} non-blank lines, joined with a newline; may be null
+     * @param expected    expected value read from the message, or null
+     * @param actual      actual value read from the message, or null
+     */
+    public record Failure(String method, String kind, String type, String failureKind, String message,
+                          String expected, String actual) {
     }
 
     /** Results for one generated test class. */
@@ -96,6 +142,12 @@ public final class GenerationEvaluator {
             return classes.stream().mapToInt(ClassResult::skipped).sum();
         }
 
+        /** Failing tests of one kind ({@link #FAILURE_KINDS}). */
+        public int failuresOfKind(String failureKind) {
+            return (int) classes.stream().flatMap(c -> c.failures().stream())
+                    .filter(f -> failureKind.equals(f.failureKind())).count();
+        }
+
         /** passed / run, 4 decimals half-up, or null when run is 0. */
         public BigDecimal passRate() {
             return GenerationEvaluator.passRate(passed(), run());
@@ -113,6 +165,7 @@ public final class GenerationEvaluator {
             m.put("total_failed", failed());
             m.put("total_errors", errors());
             m.put("total_skipped", skipped());
+            for (String k : FAILURE_KINDS) m.put("total_" + k, failuresOfKind(k));
             BigDecimal rate = passRate();
             m.put("pass_rate", rate == null ? null : rate.toPlainString());
             List<Map<String, Object>> rows = new ArrayList<>();
@@ -129,7 +182,11 @@ public final class GenerationEvaluator {
                     Map<String, Object> fm = new LinkedHashMap<>();
                     fm.put("method", f.method());
                     fm.put("kind", f.kind());
+                    fm.put("type", f.type());
+                    fm.put("failure_kind", f.failureKind());
                     fm.put("message", f.message());
+                    fm.put("expected", f.expected());
+                    fm.put("actual", f.actual());
                     failures.add(fm);
                 }
                 row.put("failures", failures);
@@ -145,7 +202,9 @@ public final class GenerationEvaluator {
             return "Evaluation of " + project + " against " + evaluatedAgainst + ": "
                     + run() + " run, " + passed() + " passed, " + failed() + " failed, "
                     + errors() + " errors, " + skipped() + " skipped, pass rate "
-                    + (rate == null ? "n/a (nothing ran)" : rate.toPlainString()) + ".";
+                    + (rate == null ? "n/a (nothing ran)" : rate.toPlainString()) + "; failing by kind: "
+                    + failuresOfKind(CRASH) + " " + CRASH + ", " + failuresOfKind(STATUS_MISMATCH) + " "
+                    + STATUS_MISMATCH + ", " + failuresOfKind(VALUE_MISMATCH) + " " + VALUE_MISMATCH + ".";
         }
     }
 
@@ -257,15 +316,84 @@ public final class GenerationEvaluator {
         return null;
     }
 
-    /** First non-blank line of the message attribute, else of the element text; null if none. */
-    static String firstLine(Element problem) {
+    /**
+     * The message attribute, else the element text, as up to {@value #MAX_MESSAGE_LINES} non-blank stripped
+     * lines joined with a newline. Stops at the first stack frame ("at ..."). Null if there is no text.
+     */
+    static String message(Element problem) {
         String text = problem.getAttribute("message");
         if (text.isBlank()) text = problem.getTextContent();
         if (text == null) return null;
+        List<String> lines = new ArrayList<>();
         for (String line : text.split("\\R")) {
-            if (!line.isBlank()) return line.strip();
+            String l = line.strip();
+            if (l.isEmpty()) continue;
+            if (l.startsWith("at ") || lines.size() == MAX_MESSAGE_LINES) break;
+            lines.add(l);
+        }
+        return lines.isEmpty() ? null : String.join("\n", lines);
+    }
+
+    /** The type attribute, else the exception class on the first non-blank line of the text; null if none. */
+    static String exceptionType(Element problem) {
+        String type = problem.getAttribute("type").strip();
+        if (!type.isEmpty()) return type;
+        String text = problem.getTextContent();
+        if (text == null) return null;
+        for (String line : text.split("\\R")) {
+            if (line.isBlank()) continue;
+            Matcher m = EXCEPTION_TYPE.matcher(line.strip());
+            return m.find() ? m.group(1) : null;
         }
         return null;
+    }
+
+    /**
+     * {@value #CRASH} when the exception is not java.lang.AssertionError (or is unknown),
+     * {@value #STATUS_MISMATCH} for an AssertionError whose message has "Expected HTTP status",
+     * else {@value #VALUE_MISMATCH}.
+     */
+    static String classify(String type, String message) {
+        if (!ASSERTION_ERROR.equals(type)) return CRASH;
+        if (message != null && message.contains(STATUS_MARKER)) return STATUS_MISMATCH;
+        return VALUE_MISMATCH;
+    }
+
+    /**
+     * Expected and actual values from a message: Hamcrest's "Expected: x" and "but: was y" lines,
+     * else TestNG's "expected [x] but found [y]". "Expected HTTP status N" gives the expected value
+     * when there is no "Expected:" line. A value in &lt;...&gt; loses the brackets; quotes are kept.
+     * Either entry may be null.
+     */
+    static String[] expectedActual(String message) {
+        if (message == null) return new String[] {null, null};
+        String expected = group(HAMCREST_EXPECTED, message);
+        String actual = group(HAMCREST_ACTUAL, message);
+        if (expected == null && actual == null) {
+            Matcher t = TESTNG_EXPECTED_ACTUAL.matcher(message);
+            if (t.find()) return new String[] {t.group(1), t.group(2)};
+        }
+        if (expected == null) expected = group(STATUS_EXPECTED, message);
+        return new String[] {unwrap(expected), unwrap(actual)};
+    }
+
+    private static String group(Pattern p, String text) {
+        Matcher m = p.matcher(text);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static String unwrap(String value) {
+        if (value != null && value.length() >= 2 && value.startsWith("<") && value.endsWith(">")) {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
+
+    private static Failure failure(String method, String kind, Element problem) {
+        String message = message(problem);
+        String type = exceptionType(problem);
+        String[] ea = expectedActual(message);
+        return new Failure(method, kind, type, classify(type, message), message, ea[0], ea[1]);
     }
 
     private static final class Counter {
@@ -278,10 +406,10 @@ public final class GenerationEvaluator {
             Element error = child(tc, "error");
             if (failure != null) {
                 failed++;
-                failures.add(new Failure(method, "failure", firstLine(failure)));
+                failures.add(GenerationEvaluator.failure(method, "failure", failure));
             } else if (error != null) {
                 errors++;
-                failures.add(new Failure(method, "error", firstLine(error)));
+                failures.add(GenerationEvaluator.failure(method, "error", error));
             } else if (child(tc, "skipped") != null) {
                 skipped++;
             } else {
