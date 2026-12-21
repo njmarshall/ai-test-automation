@@ -39,6 +39,7 @@ public final class GenerationMetrics {
     public static final String NO_TEST_ANNOTATION = "no_test_annotation";
     public static final String NO_CLASS_NAME = "no_class_name";
     public static final String FORBIDDEN_PATTERN = "forbidden_pattern";
+    public static final String UNFILLED_PATH_PARAM = "unfilled_path_param";
     public static final String DOES_NOT_COMPILE = "does_not_compile";
 
     /** Why a code block (or a whole reply) was rejected. */
