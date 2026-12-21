@@ -1,12 +1,12 @@
 # ai-test-automation
 
 > AI-powered API test automation framework in Java, with GitHub Actions CI on every push and pull request.
-> Three industry capstones · 225 tests (110 shared unit + 72 API gate + 15 live FHIR + 28 UI) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
+> Three industry capstones · 240 tests (124 shared unit + 73 API gate + 15 live FHIR + 28 UI; 1 gate test skipped by design, see [Known issues](#known-issues)) · 0 failures in the latest main CI run · CRTP · SOLID · AsyncApiClient
 
 [![CI](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/njmarshall/ai-test-automation/actions/workflows/ci.yml)
 
 **Live test report:** [njmarshall.github.io/ai-test-automation/allure-report](https://njmarshall.github.io/ai-test-automation/allure-report/),
-the Allure 3 report for the 72 test API gate, rebuilt on every push to `main`.
+the Allure 3 report for the 73 test API gate, rebuilt on every push to `main`.
 
 ---
 
@@ -65,26 +65,26 @@ Python repo: [github.com/njmarshall/ai-test-automation-python](https://github.co
 
 | Capstone | Tests | Status | Server |
 |---|---|---|---|
-| **PetStore** | 29 | ✅ Passing | Official PetStore Docker image in CI (gate); public site in a non-blocking drift check |
+| **PetStore** | 30 | ✅ Passing (1 skipped by design: [Known issues](#known-issues)) | Official PetStore Docker image in CI (gate); public site in a non-blocking drift check |
 | **Insurance** | 28 | ✅ Passing | WireMock |
 | **Healthcare FHIR R4** | 30 | ✅ Passing (15 WireMock in the gate, 15 live in a non-blocking job) | HAPI FHIR + WireMock |
 | **PetStore UI (Playwright)** | 8 | ✅ Passing (non-blocking job) | Playwright + Chromium |
 | **PetStore UI (Selenium)** | 8 | ✅ Passing (non-blocking job) | Selenium WebDriver + Chrome |
 | **SauceDemo UI (Selenium)** | 6 | ✅ Passing (non-blocking job) | Selenium WebDriver + Chrome |
 | **SauceDemo UI (Playwright)** | 6 | ✅ Passing (non-blocking job) | Playwright + Chromium |
-| **Total** | **115** | **✅ 0 failures** | |
+| **Total** | **116** | **✅ 0 failures, 1 skipped by design** | |
 
-The `shared` library adds 110 unit tests (JUnit 5), run in their own CI job, for 225 in all.
+The `shared` library adds 124 unit tests (JUnit 5), run in their own CI job, for 240 in all.
 
 | Suite | Selection | Tests | Blocks the build? |
 |---|---|---|---|
-| **Shared unit tests** | `shared` module, JUnit 5 | 110 | Yes |
-| **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 72 | Yes |
+| **Shared unit tests** | `shared` module, JUnit 5 | 124 | Yes |
+| **Default CI gate** | all test classes, `excludedGroups=live,ui-live` (pom default) | 73 (1 skipped by design) | Yes |
 | **Live public FHIR** | `-Dgroups=live -DexcludedGroups=` (PatientTests, EncounterTests) | 15 | No (`continue-on-error`) |
-| **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 29 | No (`continue-on-error`) |
+| **Live PetStore** | `-Dtest=PetTests,StoreTests,UserTests` against `https://petstore.swagger.io/v2` (same tests the gate runs against the Docker image) | 30 (1 skipped by design) | No (`continue-on-error`) |
 | **UI E2E** | `-Dgroups=ui-live -DexcludedGroups=` (SauceDemoSeleniumTests, SauceDemoPlaywrightTests, PetStoreSeleniumTests, PetStoreUITests) | 28 | No (`continue-on-error`) |
 
-**Why the PetStore gate uses a Docker image:** the gate should only fail for our code. The 29 PetStore API tests used to call the public `petstore.swagger.io`, a shared demo server that anyone can write to and that can be slow or down. The gate now runs them against the official `swaggerapi/petstore` image (pinned by tag and digest) as a CI service container on `localhost:8080`. The same tests still run against the public site in the non-blocking `Live PetStore` job, so drift between the site and the image shows up there without blocking a merge.
+**Why the PetStore gate uses a Docker image:** the gate should only fail for our code. The PetStore API tests (now 30) used to call the public `petstore.swagger.io`, a shared demo server that anyone can write to and that can be slow or down. The gate now runs them against the official `swaggerapi/petstore` image (pinned by tag and digest) as a CI service container on `localhost:8080`. The same tests still run against the public site in the non-blocking `Live PetStore` job, so drift between the site and the image shows up there without blocking a merge.
 
 **Why live tests are separate:** PatientTests and EncounterTests call the public
 `hapi.fhir.org` server, whose latency we do not control (one CI run saw 12.5s
@@ -100,6 +100,22 @@ UI tests have timed out waiting for page elements in otherwise green runs), so
 they run in the non-blocking `UI E2E (non-blocking)` job, not the gate. See the
 [UI Test Architecture](../../wiki/UI-Test-Architecture) wiki page for the layout
 and the `ui-shared/` roadmap.
+
+---
+
+## Known issues
+
+Some tests hit bugs in servers we do not own. The convention, in `shared` [`KnownIssue.skipIfUpstream`](shared/src/main/java/com/aitesting/shared/testing/KnownIssue.java):
+
+* Skip only when the test has seen the exact bug signature. Otherwise the test asserts the correct behavior, and any other result fails.
+* Every skip needs a cause label (`upstream`), an issue link, expected vs actual, and scope. The reason reads `upstream <issue link>: expected <expected>, actual <actual>. Scope: <scope>`; a non-https link or a blank field throws `IllegalArgumentException`, also when the bug is not seen.
+* Never `@Test(enabled = false)`: a disabled test cannot show that the bug was fixed.
+
+| Test | Issue | Bug signature | Skipped in |
+|---|---|---|---|
+| `UserTests.updateUser_differentId_knownIssue263` | [swagger-petstore#263](https://github.com/swagger-api/swagger-petstore/issues/263) | `PUT /user/{username}` with a different `id` in the body returns 200, but the `GET` still shows the old `firstName` | Gate and Live PetStore |
+
+The gate uses a pinned image (`swaggerapi/petstore:1.0.9` by digest), so this skip is permanent there. The Live PetStore job runs against the public site: when the bug is fixed there, the test passes instead of skipping, which shows the fix. Skipped by design: 1 test in the gate, 1 in Live PetStore (the same test).
 
 ---
 
@@ -138,7 +154,7 @@ ai-test-automation/
 │       │       └── FhirModels.java      # Patient, Encounter, Claim, PriorAuth (FHIR R4)
 │       │
 │       └── test/java/com/aitesting/
-│           ├── petstore/api/            # PetStore capstone (29 API + 16 UI tests)
+│           ├── petstore/api/            # PetStore capstone (30 API + 16 UI tests)
 │           │   ├── PetTests.java        # CRUD: POST/GET/PUT/DELETE /pet
 │           │   ├── StoreTests.java      # Orders: POST/GET/DELETE /store/order
 │           │   ├── UserTests.java       # Users: POST/GET/PUT/DELETE /user
@@ -214,7 +230,7 @@ ai-test-automation/
 git clone https://github.com/njmarshall/ai-test-automation.git
 cd ai-test-automation
 
-# Run the default CI gate (72 tests; live FHIR and UI excluded)
+# Run the default CI gate (73 tests, 1 skipped by design; live FHIR and UI excluded)
 mvn clean test -pl api -am
 
 # Run the live public FHIR suite (15 tests, hapi.fhir.org)
@@ -437,12 +453,12 @@ Then `./mvnw exec:java -pl shared -Dexec.mainClass="com.aitesting.shared.ai.Gene
 Every push to `main` or `develop`:
 
 1. Builds the `shared` library
-2. Starts the official `swaggerapi/petstore` image (pinned by tag and digest) as a service container, waits up to 60s for it, and runs the 72-test gate with `BASE_URL=http://localhost:8080/v2` (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR and UI tests are excluded
+2. Starts the official `swaggerapi/petstore` image (pinned by tag and digest) as a service container, waits up to 60s for it, and runs the 73-test gate (1 skipped by design) with `BASE_URL=http://localhost:8080/v2` (3 test classes at a time; each WireMock class has its own server on a free port); live FHIR and UI tests are excluded
 3. Generates an Allure HTML report
 4. Publishes the report to GitHub Pages
 5. Uploads artifacts for 30 days
 6. Runs the 15 live FHIR tests in a separate `live-fhir-tests` job with `continue-on-error: true`, so a slow public server never fails the build
-7. Runs the 29 PetStore API tests against the public `petstore.swagger.io` in the `Live PetStore (non-blocking)` job with `continue-on-error: true`, to catch drift between the public site and the Docker image
+7. Runs the 30 PetStore API tests (1 skipped by design) against the public `petstore.swagger.io` in the `Live PetStore (non-blocking)` job with `continue-on-error: true`, to catch drift between the public site and the Docker image
 8. Runs the 28 UI E2E tests (group `ui-live`, headless: 12 SauceDemo + 16 PetStore Swagger UI) in the `UI E2E (non-blocking)` job with `continue-on-error: true`, and uploads failure screenshots
 
 Allure report: `https://njmarshall.github.io/ai-test-automation/allure-report/`

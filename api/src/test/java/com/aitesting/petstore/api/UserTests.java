@@ -5,8 +5,10 @@ import com.aitesting.shared.config.BaseConfig;
 import com.aitesting.shared.dataprovider.TestDataFactory;
 import com.aitesting.shared.http.ApiClient;
 import com.aitesting.shared.reporting.AllureHelper;
+import com.aitesting.shared.testing.KnownIssue;
 import io.qameta.allure.*;
 import io.restassured.response.Response;
+import org.testng.Assert;
 import org.testng.annotations.*;
 
 import java.util.ArrayList;
@@ -22,6 +24,7 @@ import java.util.Map;
  *   POST   /user/createWithArray   — bulk create users (200)
  *   GET    /user/{username}        — found (200), not found (404)
  *   PUT    /user/{username}        — update user (200)
+ *   PUT    /user/{username}        — different id in body (400 or saved; skips on upstream #263)
  *   DELETE /user/{username}        — delete (200), not found (404)
  *   GET    /user/login             — valid credentials (200), invalid (400)
  *   GET    /user/logout            — always 200
@@ -214,6 +217,51 @@ public class UserTests {
                 .fieldEquals("firstName", "UpdatedFirst")
                 .fieldEquals("lastName", updatedPayload.get("lastName"))
                 .fieldEquals("email", updatedPayload.get("email"));
+    }
+
+    @Test
+    @Story("Update User")
+    @Severity(SeverityLevel.NORMAL)
+    @Issue("https://github.com/swagger-api/swagger-petstore/issues/263")
+    @Description("PUT /user/{username} with a different id in the body should either save the update or return 400. "
+            + "Skips (known upstream issue #263) only when the PUT returns 200 and the GET still shows the old firstName.")
+    public void updateUser_differentId_knownIssue263() {
+        Map<String, Object> created = createUserRecord();
+        String createdUsername = (String) created.get("username");
+        String oldFirstName = (String) created.get("firstName");
+        long differentId = ((Number) created.get("id")).longValue() + 1;
+
+        Map<String, Object> updatedPayload = new HashMap<>(PetTestDataFactory.userPayload());
+        updatedPayload.put("id", differentId);
+        updatedPayload.put("username", createdUsername);
+        updatedPayload.put("firstName", "UpdatedFirst");
+        AllureHelper.parameter("Username", createdUsername);
+        AllureHelper.parameter("Created id", created.get("id"));
+        AllureHelper.parameter("PUT id", differentId);
+
+        Response put = ApiClient.DEFAULT.put("/user/" + createdUsername, updatedPayload);
+        AllureHelper.attachResponse("PUT /user/" + createdUsername + " (different id)", put);
+
+        Response saved = ApiClient.DEFAULT.get("/user/" + createdUsername);
+        AllureHelper.attachResponse("GET /user/" + createdUsername + " (after update)", saved);
+
+        String savedFirstName = saved.statusCode() == 200 ? saved.jsonPath().getString("firstName") : null;
+
+        // Bug signature: the PUT reports success but the record was not changed.
+        boolean bugSeen = put.statusCode() == 200 && oldFirstName != null && oldFirstName.equals(savedFirstName);
+        KnownIssue.skipIfUpstream(bugSeen,
+                "https://github.com/swagger-api/swagger-petstore/issues/263",
+                "the update saved or a 400",
+                "200 but GET shows the old firstName",
+                "swagger-petstore 1.0.9 (Docker) and the public site");
+
+        // Correct behavior: reject the mismatched id, or save the update.
+        boolean rejected = put.statusCode() == 400;
+        boolean updateSaved = "UpdatedFirst".equals(savedFirstName);
+        Assert.assertTrue(rejected || updateSaved,
+                "Expected PUT 400 or GET firstName 'UpdatedFirst', but PUT returned " + put.statusCode()
+                        + ", GET returned " + saved.statusCode() + " with firstName '" + savedFirstName
+                        + "' (created firstName '" + oldFirstName + "')");
     }
 
     // ── GET /user/login ───────────────────────────────────────────────────────
