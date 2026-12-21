@@ -717,3 +717,21 @@ Done: OkHttp 4.12.0 to 5.5.1 (2026.11.29, branch `deps/okhttp-5`). Removed from 
 ### Docs: linked the upstream PetStore issue
 
 * Reported the `updateUser_happyPath` bug from 2026.12.18 upstream as [swagger-petstore#263](https://github.com/swagger-api/swagger-petstore/issues/263) (a PUT with a different id returns 200 but adds a duplicate user). Linked it from the README "Engineering evidence" table and from the test comment; no code change.
+
+## 2026.12.20
+
+### Added: failure kinds in the generated-test evaluation (tracker row 39)
+
+* Evidence: AI run 49474656647 (attempt 2, commit a42093ba): 16 run, 8 passed. The `evaluation` block kept only the first message line (`"Expected HTTP status 400"`, `"Field 'id'"`), so it did not show what was expected or returned, and every failure had `kind` `failure`: TestNG writes the 3 `IllegalArgumentException` crashes as `<failure>` too.
+* `GenerationEvaluator`:
+  * Message: up to 5 non-blank, stripped lines of the `message` attribute (else the element text), stopping at the first stack frame (`at ...`), joined with a newline. Was the first line only.
+  * `expected` / `actual`: from Hamcrest's `Expected: x` and `but: was y` lines, else TestNG's `expected [x] but found [y]`; `Expected HTTP status N` gives `expected` when there is no `Expected:` line. `<...>` is removed, quotes are kept. Null when not present.
+  * `type`: the Surefire `type` attribute, else the exception class on the first line of the text.
+  * `failure_kind`: `crash` when the type is not `java.lang.AssertionError` (also when unknown), `status_mismatch` for an AssertionError whose message has "Expected HTTP status", `value_mismatch` for any other AssertionError. The `<failure>` / `<error>` element is not used for this; `kind` keeps its old meaning (the element name).
+  * run-metrics.json `evaluation`: `total_crash`, `total_status_mismatch`, `total_value_mismatch` after `total_skipped`; each failure row adds `type`, `failure_kind`, `expected`, `actual`. The log summary ends with "failing by kind: ...".
+  * `pass_rate` is unchanged (passed / run). No adjusted pass rate: whether a `status_mismatch` is a spec deviation of the server or a bad test stays a human decision. README Evaluation row says so.
+* Re-evaluation of the real run's `TEST-TestSuite.xml` (scratch copy, no LLM call, no API key): 16 run, 8 passed, pass rate 0.5000, `total_crash` 3 (the getOrderById `IllegalArgumentException`s), `total_status_mismatch` 4 (400 vs 200, 404 vs 200, 400 vs 404, 400 vs 200), `total_value_mismatch` 1 (`445456L` vs `445456`, fixed by PR #44).
+* Tests (`GenerationEvaluatorTest`, 7 new): new fixture `surefire-fixtures/failure-kinds/TEST-TestSuite.xml`, shape copied from the run (an `IllegalArgumentException` as `<failure>`, `Expected HTTP status 400 ... but: was <200>`, a `fieldEquals` mismatch) plus a made-up 7-line message; the crash, status and value cases with expected and actual; the 5-line limit; totals and key order (no `adjusted` key, pass rate 0.2000); `classify` rules; `expectedActual` parsing. The `mixed` test now expects the new fields, and the merge test checks the new JSON fields.
+* Mutation check: classifying by element name (`<error>` = crash) instead of the type made `illegalArgument_isCrash` (`expected: <crash> but was: <value_mismatch>`) and `totalsPerKind` fail. Restored.
+* Result (JDK 17): `./mvnw clean verify` passed. Shared 106 run (99 + 7), API gate 72 run, 0 failures, 0 skipped.
+* README counts: shared 99 to 106, total 221 (from main; PR #46 adds 4 more, so whichever merges second takes 110 and 225).
