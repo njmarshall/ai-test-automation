@@ -1,1 +1,1 @@
-{"id":"22c5c9a9ab854e537610aa7a6b321e0d.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.UserTests.login_missingCredentials_returns200","name":"login_missingCredentials_returns200","status":"passed","testResultsByEnv":{"default":"64fd2ab0b19114a610f2663a7bb91a36"}}
+{"id":"22c5c9a9ab854e537610aa7a6b321e0d.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.UserTests.login_missingCredentials_returns200","name":"login_missingCredentials_returns200","status":"passed","testResultsByEnv":{"default":"f576b68036ae80d0bb3dcd37dc2194c4"}}
