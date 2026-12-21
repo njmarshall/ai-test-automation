@@ -1,1 +1,1 @@
-{"id":"1e04b4648e3316297028d40ebb634769.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.StoreTests.getInventory_happyPath","name":"getInventory_happyPath","status":"passed","testResultsByEnv":{"default":"044fd781174e9cec7b7d985304afbc05"}}
+{"id":"1e04b4648e3316297028d40ebb634769.d41d8cd98f00b204e9800998ecf8427e","fullName":"com.aitesting.petstore.api.StoreTests.getInventory_happyPath","name":"getInventory_happyPath","status":"passed","testResultsByEnv":{"default":"40f0c9ff846c9c66941101b4bd6fe31a"}}
