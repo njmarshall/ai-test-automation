@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -573,5 +574,82 @@ class TestGeneratorTest {
 
         assertEquals(List.of("PetTests.java"), javaFiles());
         assertEquals(List.of(), warns);
+    }
+
+    // ── Unfilled path placeholders, from AI run 49474656647 ───────────────────
+
+    @Test
+    @DisplayName("the prompt has the path-value rule")
+    void prompt_containsPathValueRule() throws IOException {
+        String prompt = promptFor(SPEC);
+        assertTrue(prompt.contains("- Build request paths with the real value, for example "
+                + "\"/store/order/\" + orderId, never a {placeholder}."), prompt);
+    }
+
+    @Test
+    @DisplayName("a block with a path literal like \"/store/order/{orderId}\" is rejected as unfilled_path_param")
+    void unfilledPathParam_isRejected() throws IOException {
+        // Same shape as StoreApiGeneratedTests in run 49474656647: the {orderId} path plus a map that
+        // ApiClient.get(path, map) sends as query parameters, so RestAssured threw IllegalArgumentException.
+        String code = """
+            package %s;
+
+            import org.testng.annotations.Test;
+            import java.util.HashMap;
+            import java.util.Map;
+
+            public class StoreApiGeneratedTests {
+                private static final String ORDER_BY_ID_PATH = "/store/order/{orderId}";
+
+                @Test
+                public void getOrderById_shouldReturn200ForExistingOrder() {
+                    Map<String, Object> pathParams = new HashMap<>();
+                    pathParams.put("orderId", 7L);
+                    String path = ORDER_BY_ID_PATH;
+                }
+            }
+            """.formatted(PACKAGE);
+        TestGenerator generator = new TestGenerator(new FakeLlmClient(reply(fenced(code))), tempDir);
+        generator.generateFromSpecString(SPEC, PROJECT);
+
+        assertEquals(List.of(), javaFiles());
+        GenerationMetrics.Call call = generator.metrics().calls().get(0);
+        assertEquals(1, call.rejected());
+        assertEquals(GenerationMetrics.UNFILLED_PATH_PARAM, call.rejections().get(0).reason());
+        assertEquals("unfilled_path_param", GenerationMetrics.UNFILLED_PATH_PARAM);
+        assertEquals("block 1: path literal \"/store/order/{orderId}\" has an unfilled {placeholder}; "
+                + "build the path with the real value", call.rejections().get(0).detail());
+        assertEquals(Map.of(GenerationMetrics.UNFILLED_PATH_PARAM, 1), generator.metrics().rejectionsByReason());
+
+        assertEquals("/pet/{petId}/uploadImage",
+                TestGenerator.unfilledPathParam("given().post(\"/pet/{petId}/uploadImage\");"));
+        assertEquals("/user/{username}", TestGenerator.unfilledPathParam("String p = \"/user/{username}\";"));
+    }
+
+    @Test
+    @DisplayName("a path built with the real value is accepted")
+    void concatenatedPath_isAccepted() throws IOException {
+        List<String> warns = warnsFor(classWith("",
+                "long orderId = 7L; String path = \"/store/order/\" + orderId; "
+                        + "String other = String.format(\"/pet/%d\", orderId);"));
+
+        assertEquals(List.of("PetTests.java"), javaFiles());
+        assertEquals(List.of(), warns);
+    }
+
+    @Test
+    @DisplayName("JSON in a string or a text block, and a description naming the path, are accepted")
+    void jsonAndDescriptions_areAccepted() throws IOException {
+        List<String> warns = warnsFor(classWith("",
+                "String body = \"{\\\"id\\\":1}\"; String nested = \"{\\\"path\\\":\\\"/pet/1\\\",\\\"tags\\\":[{\\\"id\\\":2}]}\"; "
+                        + "String desc = \"GET /store/order/{orderId} returns 200\"; "
+                        + "String block = \"\"\"\n            {\"id\": 1, \"link\": \"/pet/{petId}\"}\n            \"\"\";"));
+
+        assertEquals(List.of("PetTests.java"), javaFiles());
+        assertEquals(List.of(), warns);
+
+        assertNull(TestGenerator.unfilledPathParam("String s = \"{\\\"id\\\":1}\";"));
+        assertNull(TestGenerator.unfilledPathParam("String s = \"/store/order/\" + orderId + \"{\";"));
+        assertNull(TestGenerator.unfilledPathParam(".replace(\"{orderId}\", String.valueOf(id))"));
     }
 }

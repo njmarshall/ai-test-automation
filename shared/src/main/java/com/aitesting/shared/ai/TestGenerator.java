@@ -49,6 +49,8 @@ import java.util.stream.Collectors;
  * Blocks that use patterns removed by hand from earlier generated tests are
  * rejected before compiling ({@link #forbiddenPatternReason(String)}):
  * nonExistentId(), dependsOnMethods / priority =, and status codes joined by ||.
+ * A block with a path literal that still holds a {placeholder}, such as
+ * "/store/order/{orderId}", is rejected too ({@link #unfilledPathParam(String)}).
  *
  * Every LLM call is recorded in {@link #metrics()} (tag, model, tokens, latency,
  * stop reason, accepted and rejected blocks with reasons).
@@ -100,10 +102,18 @@ public class TestGenerator {
     static final String FORM_PARAMS_RULE = "If an operation consumes application/x-www-form-urlencoded, "
             + "send it with ApiClient.given().contentType(...).formParams(...).";
 
+    /**
+     * From AI run 49474656647: "/store/order/{orderId}" was passed to ApiClient.get(path, map), whose map holds
+     * query parameters, so RestAssured threw "Undefined path parameters are: orderId" in 3 tests.
+     */
+    static final String PATH_VALUE_RULE = "Build request paths with the real value, for example "
+            + "\"/store/order/\" + orderId, never a {placeholder}. The map in ApiClient.get(path, map) "
+            + "holds query parameters, not path parameters.";
+
     /** Rules added after running the generated tests against the live PetStore, in prompt order. */
     static final List<String> LIVE_RUN_RULES = List.of(
             SETUP_RULE, SLA_RULE, DOCUMENTED_STATUS_RULE, NUMERIC_EXTRACT_RULE, READ_AFTER_WRITE_RULE,
-            NOT_FOUND_RULE, ONE_STATUS_RULE, INDEPENDENT_TESTS_RULE, FORM_PARAMS_RULE);
+            NOT_FOUND_RULE, ONE_STATUS_RULE, INDEPENDENT_TESTS_RULE, FORM_PARAMS_RULE, PATH_VALUE_RULE);
 
     /** Order dependence that the hand-written classes dropped on 2026.11.18 to 2026.11.20. */
     private static final Pattern ORDER_DEPENDENCE = Pattern.compile("\\bdependsOnMethods\\b|\\bpriority\\s*=");
@@ -111,6 +121,17 @@ public class TestGenerator {
     /** Two status codes joined by ||, either side: "== 404 ||" or "|| status == 400". */
     private static final Pattern MULTI_STATUS = Pattern.compile(
             "[=!]=\\s*[1-5]\\d\\d\\b\\s*\\)?\\s*\\|\\||\\|\\|\\s*\\(?\\s*[\\w.()]+\\s*[=!]=\\s*[1-5]\\d\\d\\b");
+
+    /** A text block (triple quotes), removed before looking for path literals so JSON inside it is never matched. */
+    private static final Pattern TEXT_BLOCK = Pattern.compile("\"\"\"[\\s\\S]*?\"\"\"");
+
+    /**
+     * A string literal that starts with "/" (a request path), has no whitespace and holds a {name} placeholder:
+     * "/store/order/{orderId}". JSON strings such as "{\"id\":1}" do not start with "/", and
+     * descriptions such as "GET /pet/{petId} returns 200" do not either.
+     */
+    private static final Pattern UNFILLED_PATH = Pattern.compile(
+            "\"(/(?:[^\"\\\\\\s]|\\\\.)*?\\{[A-Za-z_][A-Za-z0-9_]*}(?:[^\"\\\\\\s]|\\\\.)*)\"");
 
     private static final Pattern TEST_ANNOTATION = Pattern.compile("@Test\\b");
     private static final Pattern JAVA_IDENTIFIER = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
@@ -415,6 +436,12 @@ public class TestGenerator {
         if (patternReason != null) {
             return new GenerationMetrics.Rejection(GenerationMetrics.FORBIDDEN_PATTERN, patternReason);
         }
+        String unfilledPath = unfilledPathParam(javaCode);
+        if (unfilledPath != null) {
+            return new GenerationMetrics.Rejection(GenerationMetrics.UNFILLED_PATH_PARAM,
+                    "path literal \"" + unfilledPath + "\" has an unfilled {placeholder}; "
+                            + "build the path with the real value");
+        }
         List<Diagnostic<? extends JavaFileObject>> errors = compileCheck.errors(className, javaCode);
         if (!errors.isEmpty()) {
             Diagnostic<? extends JavaFileObject> first = errors.get(0);
@@ -440,6 +467,16 @@ public class TestGenerator {
             return "accepts more than one status code ('" + multi.group().strip() + "')";
         }
         return null;
+    }
+
+    /**
+     * Returns the first string literal that is a request path with a {name} placeholder still in it
+     * (for example /store/order/{orderId}), or null. Text blocks are skipped.
+     */
+    static String unfilledPathParam(String javaSource) {
+        String withoutTextBlocks = TEXT_BLOCK.matcher(javaSource).replaceAll("\"\"");
+        var path = UNFILLED_PATH.matcher(withoutTextBlocks);
+        return path.find() ? path.group(1) : null;
     }
 
     /** Counts @Test annotations in the source. */
