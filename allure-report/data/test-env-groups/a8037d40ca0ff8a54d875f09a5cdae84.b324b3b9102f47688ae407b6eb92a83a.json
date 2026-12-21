@@ -1,1 +1,1 @@
-{"id":"a8037d40ca0ff8a54d875f09a5cdae84.b324b3b9102f47688ae407b6eb92a83a","fullName":"com.aitesting.insurance.api.ClaimsTests.getClaimById_notFound_returns404","name":"getClaimById_notFound_returns404","status":"passed","testResultsByEnv":{"default":"62ba3ccf3696cec2007fc901a54a8f41"}}
+{"id":"a8037d40ca0ff8a54d875f09a5cdae84.b324b3b9102f47688ae407b6eb92a83a","fullName":"com.aitesting.insurance.api.ClaimsTests.getClaimById_notFound_returns404","name":"getClaimById_notFound_returns404","status":"passed","testResultsByEnv":{"default":"22ee744d7a517700ebad3f26cac529a8"}}
