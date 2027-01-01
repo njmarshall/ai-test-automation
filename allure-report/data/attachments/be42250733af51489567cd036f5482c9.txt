@@ -1,0 +1,16 @@
+=== GET /user/lacyschuster (after update) ===
+Status: 200
+Time: 7ms
+Content-Type: application/json
+
+Body:
+{
+    "id": 824743,
+    "username": "lacyschuster",
+    "firstName": "Lacy",
+    "lastName": "Schuster",
+    "email": "charley.steuber@yahoo.com",
+    "password": "4mj2bdbqg91x",
+    "phone": "(229) 160-9039",
+    "userStatus": 1
+}
