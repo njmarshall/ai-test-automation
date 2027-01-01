@@ -26,7 +26,7 @@
 
         <!-- Core versions -->
         <restassured.version>6.3.0</restassured.version>
-        <testng.version>7.12.0</testng.version>
+        <testng.version>7.13.0</testng.version>
         <junit.version>6.1.3</junit.version>
         <mockito.version>5.25.0</mockito.version>
         <!-- allure.version drives the Allure Java libraries (allure-testng,
@@ -47,7 +47,7 @@
         <jackson.version>2.23.1</jackson.version>
         <javafaker.version>1.0.2</javafaker.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
         <json-schema-validator.version>6.3.0</json-schema-validator.version>
         <okhttp.version>5.5.1</okhttp.version>
         <lombok.version>1.18.48</lombok.version>
@@ -168,7 +168,7 @@
                 <plugin>
                     <groupId>io.qameta.allure</groupId>
                     <artifactId>allure-maven</artifactId>
-                    <version>3.2.0</version>
+                    <version>3.2.1</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -176,7 +176,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>enforce-java</id>
